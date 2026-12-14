@@ -1,0 +1,9 @@
+geometric (1,2,4)/7: law ~ [0.142857, 0.285714, 0.571429]
+   C(pi) in [0.6137297075, 0.6137297076] bits
+near-minimiser: law ~ [0.129961, 0.311506, 0.558533]
+   C(pi) in [0.6129471991, 0.6129471992] bits
+   min over all laws with mean 10/7 >= 0.6129471956 bits
+separation: geometric lower - minimum upper > 7.83e-04 bits
+width of certified interval for the minimum: 3.49e-09 bits
+wrote tab_lf.tex
+certificate OK

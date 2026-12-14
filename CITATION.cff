@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using these metadata."
+type: software
+title: "Sticky channels with a run-length cap: exact capacity, a corrected finite-cap formula and the worst noise at a given mean"
+abstract: "Unrefereed research candidate. In an additive-noise sticky channel every run of identical symbols is received with a random number of extra copies, drawn independently for each run, while the order and identity of the run symbols are preserved. Bouette, Pearson, Con and Ribeiro (arXiv:2608.01433) proposed this channel as a model for length errors in homopolymer runs, motivated by DNA data storage, and asked for its capacity with and without a cap N on the longest run the writer may use. Capacity here means reliably decodable information per written symbol. Their conjectured formula for unrestricted Bernoulli extensions (their Conjecture 3.6) was proved by Metya and Mukherjee (arXiv:2609.38243, Theorem 5.1 and Remark 5.2); this paper credits it to them and treats the capped problem. Theorem 4.1 and Corollary 4.2: for every cap N and every truncated geometric addition law, the capacity and the unique optimal distribution of run lengths, with an explicit rule for which lengths are used. For Bernoulli extensions: every length for p ≥ 1/2; for p < 1/2, odd lengths only when N is odd, and odd lengths followed by one block of consecutive lengths at the top when N is even. The rule was checked against an independent solver in 627 cases for alphabets of size 2, 3 and 4, and the general support in 288 cases. Proposition 4.4 and Table 3: the closed form in Theorem 4.4 of Bouette et al. (their equation (26)) omits the last output equation of the channel. It is a valid upper bound on the capped capacity, strictly larger than it except when N is odd and the capacity sits at the junction with their Theorem 4.1. Ball-arithmetic enclosures at eight points where their hypothesis holds: for example at p = 1/4 and N = 2 the capacity is 0.4004242372 bits per symbol against 0.4711576451. Propositions 5.1–5.3: the cost of a cap is at most −log(1 − e^(−CN)) nats per symbol for any bounded addition law, and of exact order e^(−CN) for Bernoulli extensions, with a leading constant when p > 1/2 (the constants in Proposition 5.2 are loose). Theorems 6.1–6.3: the unrestricted binary capacity decreases strictly up to φ^(−2), is flat at log2 φ ≈ 0.6942 bits on [φ^(−2), 1/2] and increases strictly afterwards; its curvature where the plateau ends is 8(log φ)²/√5 nats (about 1.19523 bits); and two further terms of its expansion near p = 1. Theorems 7.1–7.5: which addition law of a given mean is worst for the communicator. An exact quadratic law near uniform noise, asymptotics near the largest mean, the truncated geometric law is never worst for three or more possible additions, and certified intervals otherwise. Section 8 and Table 5: all formulas extend to larger alphabets; for four letters, capping runs at N = 3 costs between 0.6 and 0.9 per cent of capacity over the range tabulated (numerical, not certified). Scope: All results concern the mathematical model: one independent addition per run with a law that does not depend on the run length, no deletions, no merging of runs and no substitutions. No claim is made that any storage or sequencing system follows it, and the capacities are not predictions for such systems. Capacity is an asymptotic quantity; finite-length coding is not treated. Assurance: AI-assisted; internally checked; not peer reviewed; not formalised in a proof assistant. Table 3, Table 4 and the decimal inequalities of Theorem 7.3 are certified in ball arithmetic (python-flint); the capacity rules are checked against an independent Blahut–Arimoto solver with two-sided bounds; the shape and cost-of-cap statements are tested numerically in multiple precision. At release the frozen package was replayed once from a fresh extraction: all seven scripts reproduced their stored outputs exactly, every script refused to run under python -O, and two deliberately altered copies (a tightened constant in Theorem 7.3; a wrong support rule) were rejected."
+authors:
+  - name: "Anonymous"
+version: "0.1.0-candidate"
+date-released: "2026-12-14"
+doi: "10.5281/zenodo.25213196"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25213196"
+    description: "This version"
+  - type: doi
+    value: "10.5281/zenodo.25213195"
+    description: "All versions (concept DOI)"
+repository-code: "https://github.com/ipitchford/sticky-channel-run-cap"
+url: "https://evidencepress.org/releases/sticky-channel-run-cap/"
+license:
+  - CC0-1.0
+  - MIT
+keywords:
+  - "sticky channel"
+  - "run-length constraint"
+  - "homopolymer"
+  - "DNA data storage"
+  - "channel capacity per unit cost"
+  - "Blahut-Arimoto"
+  - "interval arithmetic"
+  - "least favourable noise"
+  - "synchronization channels"
+preferred-citation:
+  type: article
+  title: "Sticky channels with a run-length cap: exact capacity, a corrected finite-cap formula and the worst noise at a given mean"
+  authors:
+    - name: "Anonymous"
+  year: 2026
+  doi: "10.5281/zenodo.25213196"
+  publisher:
+    name: "Zenodo"
+  notes: "Version 0.1.0-candidate; unrefereed"

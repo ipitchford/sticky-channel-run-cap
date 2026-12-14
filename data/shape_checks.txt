@@ -1,0 +1,32 @@
+[1] unrestricted capacity (bits/symbol): formula vs Bouette et al. Table 1 vs BA at cap 60
+  p=0.55 formula=0.6970746414 table_approx=0.6970746 table_bound=0.6970751 BA60=[0.6970746414,0.6970746414]
+  p=0.60 formula=0.7051158957 table_approx=0.7051158 table_bound=0.7051163 BA60=[0.7051158957,0.7051158957]
+  p=0.65 formula=0.7179734628 table_approx=0.7179734 table_bound=0.7179744 BA60=[0.7179734628,0.7179734628]
+  p=0.70 formula=0.7355886646 table_approx=0.7355886 table_bound=0.7355888 BA60=[0.7355886646,0.7355886646]
+  p=0.75 formula=0.7581924515 table_approx=0.7581924 table_bound=0.7581924 BA60=[0.7581924515,0.7581924515]
+  p=0.80 formula=0.7863129618 table_approx=0.7863129 table_bound=0.7863129 BA60=[0.7863129618,0.7863129618]
+  p=0.85 formula=0.8208797938 table_approx=0.8208797 table_bound=0.8208797 BA60=[0.8208797938,0.8208797938]
+  p=0.90 formula=0.8635515135 table_approx=0.8635515 table_bound=0.8635517 BA60=[0.8635515135,0.8635515135]
+  p=0.95 formula=0.9178513633 table_approx=0.9178513 table_bound=0.9178514 BA60=[0.9178513633,0.9178513633]
+  p=0.99 formula=0.9774431732 table_approx=0.9774431 table_bound=0.9774431 BA60=[0.9774431732,0.9774431732]
+[2] shape: strictly decreasing on (0,phi^-2), constant on [phi^-2,1/2], strictly increasing on (1/2,1)
+  ok: 40+12+40 grid points; plateau value log2(phi) = 0.6942419136 bits
+[3] curvature: predicted coefficient 0.8284714880 nats = 1.1952317073 bits
+  delta=1e-02 (C-log phi)/delta^2 = 0.818552 nats, rel.err -1.20e-02
+  delta=3e-03 (C-log phi)/delta^2 = 0.825387 nats, rel.err -3.72e-03
+  delta=1e-03 (C-log phi)/delta^2 = 0.827431 nats, rel.err -1.26e-03
+[4] expansion near p=1: C(1-q) = log2 - (q+W)/4 + (W^2+7q^2)/32 + O(W^3), W = q log(2/q)
+  q=1e-02 error=9.920e-07 error/W^3=0.0067
+  q=3e-03 error=4.078e-08 error/W^3=0.0055
+  q=1e-03 error=2.082e-09 error/W^3=0.0047
+  q=3e-04 error=7.606e-11 error/W^3=0.0041
+[5] cost of a cap: (C - C_N) e^{C N} and the bound -log(1-e^{-CN})
+  ok on 11 values of p x N=1..18: normalised gap in [0.2768, 1.3863] (within [1/160, 2.62]); upper bound never violated
+[6] leading term C - C_N ~ e^{-C(N+1+u)-H} / ((1-e^{-C}) E X)  for p > 1/2
+  p=0.6 N=10 gap=2.3293e-03 predicted=2.2660e-03 ratio=1.02793
+  p=0.6 N=16 gap=1.2097e-04 predicted=1.2070e-04 ratio=1.00223
+  p=0.75 N=10 gap=1.7957e-03 predicted=1.7611e-03 ratio=1.01968
+  p=0.75 N=16 gap=7.5318e-05 predicted=7.5223e-05 ratio=1.00127
+  p=0.9 N=10 gap=1.0274e-03 predicted=1.0162e-03 ratio=1.01102
+  p=0.9 N=16 gap=2.8018e-05 predicted=2.8005e-05 ratio=1.00047
+all shape checks passed

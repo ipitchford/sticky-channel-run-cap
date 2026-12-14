@@ -1,0 +1,1003 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,graphicx,xcolor,microtype,fancyhdr,enumitem,array}
+\definecolor{ink}{HTML}{193B42}
+\definecolor{accent}{HTML}{8D3A21}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=ink,pdftitle={Sticky channels with a run-length cap: exact capacity, a corrected finite-cap formula and the worst noise}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Sticky channels with a run-length cap}
+\fancyhead[R]{\small\sffamily\color{ink}Anonymous \quad 14 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\E}{\mathbb E}
+\newcommand{\D}{D}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\pb}{\bar p}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\sgoal}[1]{\par\noindent\textit{#1}\par\smallskip}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{ink} Sticky channels with a run-length cap:\\[3pt] exact capacity, a corrected finite-cap formula\\[3pt] and the worst noise at a given mean\par}
+\vspace{8pt}
+{\large Anonymous}\\[2pt]
+{\small 14 December 2026 \quad$\cdot$\quad Evidence Press research paper (AI-assisted; not peer reviewed)}\\[2pt]
+{\small Version 0.1.0-candidate\quad DOI~\href{https://doi.org/10.5281/zenodo.25213196}{10.5281/zenodo.25213196}}
+\end{center}
+
+\begin{abstract}
+\noindent In an additive-noise sticky channel each maximal run of identical symbols is received with a random number of extra copies, drawn independently for every run, while the order and identity of the run symbols are preserved. Bouette, Pearson, Con and Ribeiro introduced this channel as a model for length errors in homopolymer runs and asked for its capacity, both with and without a cap on the run lengths the encoder may use. Their conjectured formula for unrestricted Bernoulli extensions has since been proved by Metya and Mukherjee. We treat the capped problem. For every cap $N$ and every truncated geometric addition law (Bernoulli extensions are the case of at most one added copy), we determine the capacity and the unique optimal distribution of run lengths, with an explicit rule for which lengths are used. In the low-noise regime with an even cap, the rule is: odd lengths only, followed by a final block of consecutive lengths. The closed-form value proposed for small extension probabilities in Theorem~4.4 of Bouette et al.\ omits the last equation of the channel. It remains a valid upper bound but is strictly larger than the capacity except at one boundary; rigorous interval arithmetic gives, for example, $0.40042$ against $0.47116$ bits per input symbol at extension probability $1/4$ and cap $2$. We also bound the loss caused by capping runs, prove that the unrestricted binary capacity is strictly monotone on either side of its plateau, give its exact curvature where the plateau ends and its expansion near deterministic extension, and study which addition law of a given mean is worst for the communicator. All results concern this mathematical model; we make no claim that a particular storage or sequencing system follows it.
+\end{abstract}
+
+\section*{Plain-English summary}
+Some storage and communication systems write a symbol several times in a row (a \emph{run}) and the reader sometimes reports the run as longer than it was. In DNA data storage this happens with homopolymers such as \texttt{AAAA}; in timing channels a pulse may be held for longer than intended. If the reader always gets the order of the symbols right and only the run lengths are stretched, how many bits per written symbol can be sent reliably? This number is the \emph{capacity}.
+
+Engineers often forbid long runs because they are error-prone. This paper answers what capacity remains when the longest allowed run is $N$, for a family of stretching laws that includes ``add one extra copy with probability $p$''. The answer comes with the best mix of run lengths to use. When extra copies are rare ($p\le1/2$), the best code avoids even lengths almost entirely: it uses odd lengths and, if $N$ is even, a short block of consecutive lengths at the top. A widely available formula from the paper that posed the problem turns out to be optimistic for small $p$, and we give the corrected values. We also show how fast the loss from capping runs shrinks (roughly by a factor $e^{-C}\approx0.6$ for each extra allowed length) and which stretching law of a given average is hardest to communicate through. Everything is proved for the stated model; real devices also delete or merge runs and have length-dependent errors, which are outside this paper.
+
+\section{Introduction}\label{sec:intro}
+\sgoal{This section explains the channel, who meets it, what was known, and what is new here.}
+
+\paragraph{The channel.} A binary (or $A$-ary) string is a sequence of \emph{runs}, maximal blocks of one symbol. In a \emph{sticky channel} the receiver sees the same run symbols in the same order, but each run length may be changed. Mitzenmacher~\cite{Mit08} showed that, for channels that only lengthen runs and act independently on them, the capacity per input symbol equals the capacity per unit cost~\cite{Verdu90} of a single-run channel in which input length $x$ costs $x$ symbols. Per-symbol duplication channels, where each symbol is copied independently, fall in this class but have a length-dependent added amount; they have been studied extensively~\cite{DrineaMitz07,KirschDrinea10,MitzSurvey09,Cheraghchi19,CheraghchiRibeiro19,CheraghchiRibeiro21,Kovacevic26}, alongside the closely related deletion channel, for which run-length inputs are also the natural tool~\cite{DrineaMitz06,KanoriaMontanari13,EPdeletion}. Bouette, Pearson, Con and Ribeiro~\cite{BPCR26} introduced the \emph{additive-noise} sticky channel, in which each run receives an independent number $Z$ of extra copies drawn from one fixed law, whatever its length. Their motivating application is DNA data storage, where homopolymer runs are a known source of length errors~\cite{Heckel19}. The same mathematics describes an integer timing channel in which a pulse duration is lengthened by a random delay, a relative of the queueing timing channels of~\cite{AnantharamVerdu96,BedekarAzizoglu98}.
+
+\paragraph{What was known.} For Bernoulli extensions ($Z\in\{0,1\}$, $\Pr(Z=1)=p$), Bouette et al.\ determined the capacity for $p\le1/2$ (their Theorems~1.3 and~1.4), including a plateau at $\log_2\varphi$ bits on $[\varphi^{-2},1/2]$, $\varphi$ the golden ratio, which is achieved by the zero-error code that uses odd run lengths only. For $p>1/2$ they proved an upper bound and conjectured that it is the capacity (their Conjecture~3.6). Metya and Mukherjee~\cite{MM26} proved this conjecture for $1/2<p<1$ and clarified the endpoint $p=1$ (their Theorem~5.1 and Remark~5.2). With a cap $N$ on the run length, Bouette et al.\ found the capacity for odd $N$ near the plateau (their Theorem~4.1), proposed a closed form for small $p$ (their Theorem~4.4 and Corollary~4.5), and showed that the optimal input loses full support for large even caps (their Lemma~4.6). They also asked how small the capacity can be when only the mean and the maximum of the added amount are known (their Theorem~1.7 and Section~1.3.2).
+
+\paragraph{What is new here.} We claim no priority for the unrestricted Bernoulli formula, which is due to~\cite{MM26}; we reproduce a short proof only because the same pairing argument drives the new results.
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Every cap, every truncated geometric addition law.} For $\pi_a\propto\delta^a$ on $\{0,\dots,m\}$ and every cap $N$ we determine the capacity and the unique optimal run-length law, including exactly which lengths are used (Theorem~\ref{thm:geom}). For Bernoulli extensions this gives an explicit rule (Corollary~\ref{cor:bern}): full support for $p\ge1/2$; for $p<1/2$ odd lengths only when $N$ is odd, and odd lengths followed by a terminal block of consecutive lengths when $N$ is even.
+\item \textbf{A correction.} The closed form in Theorem~4.4 of~\cite{BPCR26} omits the final convolution equation. It is a valid upper bound, strict except when $N$ is odd and the capacity sits exactly at the junction with their Theorem~4.1 (Proposition~\ref{prop:bpcr}). Certified values are in Table~\ref{tab:bpcr}.
+\item \textbf{The cost of a cap.} For any bounded addition law, $0\le C-C_N\le-\log(1-e^{-CN})$ nats; for Bernoulli extensions the loss is of exact order $e^{-CN}$, with a leading constant for $p>1/2$ and for increasing geometric noise (Section~\ref{sec:trunc}).
+\item \textbf{Shape of the unrestricted binary curve.} Capacity decreases strictly up to $\varphi^{-2}$, is constant on $[\varphi^{-2},1/2]$ and increases strictly afterwards (Theorem~\ref{thm:mono}); its curvature where the plateau ends is $8(\log\varphi)^2/\sqrt5$ nats, about $1.19523$ bits (Theorem~\ref{thm:curv}); and we give two further terms of its expansion near $p=1$ (Theorem~\ref{thm:near1}).
+\item \textbf{The worst addition law at a given mean.} Near uniform noise the minimum capacity has an exact quadratic law (Theorem~\ref{thm:surface}); near the largest possible mean the worst law has masses of order $\varepsilon^{j(j+3)/4}$ (Theorem~\ref{thm:powers}); the increasing truncated geometric law is never worst for three or more possible additions (Theorem~\ref{thm:nongeom}); and intermediate cases admit certified bounds of any precision (Theorem~\ref{thm:boundedmin}).
+\item \textbf{Larger alphabets.} All capacity formulas extend to $A$-ary symbols; we tabulate four-letter (DNA-like) capacities under run caps (Section~\ref{sec:qary}).
+\end{enumerate}
+
+\paragraph{Roadmap.} Section~\ref{sec:model} sets up the model and the one certificate used throughout. Section~\ref{sec:unres} recalls the unrestricted Bernoulli solution. Section~\ref{sec:finite} is the core: finite caps. Section~\ref{sec:trunc} bounds the cost of a cap, Section~\ref{sec:shape} describes the unrestricted curve, Section~\ref{sec:worst} studies the worst noise, Section~\ref{sec:qary} covers larger alphabets, and Section~\ref{sec:practice} collects practical guidance and limitations. The longest proofs are in the appendices, which begin with a reading guide.
+
+\paragraph{Status of the claims.} Table~\ref{tab:status} lists every claim and how it was checked. ``Internally checked'' means the proof was read line by line by the author and by independent internal reviewers and that numerical tests did not contradict it; none of this replaces external peer review. No result is formalised in a proof assistant.
+
+\begin{table}[ht]\centering\small
+\caption{Claims and their status. ``Prior'' marks results due to others that we restate.}\label{tab:status}
+\begin{tabular}{@{}p{0.43\linewidth}p{0.2\linewidth}p{0.3\linewidth}@{}}
+\toprule
+Claim & Where & Status \\\midrule
+Unrestricted Bernoulli capacity, $p\le 1/2$ & Thm~\ref{thm:unres} & Prior~\cite{BPCR26} \\
+Unrestricted Bernoulli capacity, $1/2<p\le 1$ & Thm~\ref{thm:unres} & Prior~\cite{MM26} \\
+Every cap, truncated geometric noise & Thm~\ref{thm:geom} & Proof; support certified numerically in 288 cases \\
+Explicit Bernoulli rule & Cor.~\ref{cor:bern} & Proof; agrees with an independent solver in 627 cases \\
+Eq.~(26) of~\cite{BPCR26} is strict upper bound & Prop.~\ref{prop:bpcr}, Table~\ref{tab:bpcr} & Proof; rigorous interval certificates at 8 points \\
+Cost of a cap & Props.~\ref{prop:trunc}--\ref{prop:lead} & Proof; numerical check \\
+Monotone shape, curvature, expansion at $p\to1$ & Thms~\ref{thm:mono}--\ref{thm:near1} & Proof; numerical check \\
+Worst noise: quadratic law, powers, non-geometric & Thms~\ref{thm:surface}--\ref{thm:nongeom} & Proof; decimal inequalities checked in interval arithmetic \\
+Worst noise at $m=2$, mean $10/7$ & Thm~\ref{thm:boundedmin}, Table~\ref{tab:lf} & Rigorous interval certificate \\
+$A$-ary extension and DNA-like table & Section~\ref{sec:qary} & Proof of formula; table numerical \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]\centering\small
+\caption{Notation used throughout. Symbols defined only inside one proof are declared there.}\label{tab:notation}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning \\\midrule
+$A$, $\kappa$ & alphabet size, $A\ge2$; $\kappa=\log(A-1)$ \\
+$x\ge1$; $i=x-1$ & input run length; zero-based index used in proofs (cost $i+1$) \\
+$y\ge1$; $j=y-1$ & received run length; zero-based index \\
+$N$ & largest allowed input length (cap), $N\in\{1,2,\dots\}\cup\{\infty\}$ \\
+$Z$, $\pi$, $m$, $L$ & number of added copies, its law on $\{0,\dots,m\}$, $L=m+1$ \\
+$\delta$, $\tau$ & truncated geometric ratio $\pi_a\propto\delta^a$; $\tau=1/\delta$ \\
+$p$, $\pb$ & Bernoulli extension probability, $\pb=1-p$ (then $L=2$, $\tau=\pb/p$) \\
+$h(p)$, $H(\cdot)$ & binary entropy and entropy, natural logarithms \\
+$c$ & trial price per input symbol (nats) \\
+$C_N$, $C$ & capacity with cap $N$, and $C=C_\infty$, in nats per input symbol \\
+$u$ & $\tau e^{-c}$ \\
+$P$, $W_i$, $Q_P$ & input law, law of the output given input $i$, output law \\
+$F_N(c)$ & $\sup_P\{\kappa+I(P)-c\,\E_P(X)\}$ over inputs with cap $N$ \\
+$\varphi$, $c_0$ & golden ratio; zero-error lattice rate, $e^{-c_0}+e^{-Lc_0}=1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Logarithms are natural. Rates in bits are obtained by dividing by $\log 2$; tables say which unit they use. ``Capacity per input symbol'' means reliably decodable information per \emph{written} symbol, the natural unit for a writer who pays per synthesised base or per time slot.
+
+\section{Model and the certificate}\label{sec:model}
+\sgoal{Goal: reduce the channel to a single-run problem and state the one inequality that certifies every capacity value in this paper.}
+
+An input word over an alphabet of size $A$ is a sequence of runs. The channel replaces a run of length $x$ by a run of the same symbol of length $x+Z$, with independent copies of $Z\sim\pi$ for different runs. The receiver therefore sees the run symbols, their number, and the lengths $Y=X+Z$. Inputs may use run lengths $1,\dots,N$. By~\cite[Lemma~1.2 and Appendix~A]{BPCR26} (see also~\cite{Mit08}), the capacity in nats per input symbol is
+\begin{equation}\label{eq:cpuc}
+C_N=\sup_{P}\frac{\kappa+I(X;Y)}{\E X},\qquad \kappa=\log(A-1),
+\end{equation}
+the supremum being over laws $P$ of $X\in\{1,\dots,N\}$ with finite mean. The term $\kappa$ counts the $(A-1)$ choices of each new run symbol~\cite[Theorem~1]{Kovacevic26}; for binary strings $\kappa=0$. Bouette et al.\ state~\eqref{eq:cpuc} for binary alphabets; the $A$-ary form follows by conditioning on the run symbols in the converse and combining every symbol sequence with each length code in the achievability argument, exactly as for the repeat channels of~\cite{Kovacevic26}.
+
+Write $W_x$ for the law of $x+Z$. The proofs use the penalised problem
+\[
+F_N(c)=\sup_P\{\kappa+I(X;Y)-c\,\E X\},\qquad c>0 .
+\]
+
+\begin{lemma}[Certificate]\label{lem:cert}
+Let $\omega$ be a positive measure on the output lengths with total mass $\Omega$ and finite first moment, with $\log\omega_y$ growing at most linearly. If $\D(W_x\|\omega)\le c\,x$ for every allowed $x$, then $F_N(c)\le\kappa+\log\Omega$. If moreover $\omega=P_0*\pi$ for a nonnegative $P_0$ of finite mean supported on the allowed lengths $\{1,\dots,N\}$ and equality holds on $\supp P_0$, then $P_0/\Omega$ attains $F_N(c)=\kappa+\log\Omega$ and is the unique maximiser. Here $\D(W_x\|\omega)=\sum_y W_x(y)\log(W_x(y)/\omega_y)$ also for unnormalised $\omega$.
+\end{lemma}
+\begin{proof}
+For any input $P$ with output $Q_P$, adding and subtracting the log likelihood of $\omega$ gives
+\begin{equation}\label{eq:certid}
+I(X;Y)-c\,\E X=\log\Omega+\sum_x P_x\bigl[\D(W_x\|\omega)-c\,x\bigr]-\D(Q_P\|\omega/\Omega).
+\end{equation}
+All terms are finite under the growth assumption. The bracket is nonpositive and the last term is nonnegative, which gives the bound. In the equality case the last term vanishes for $P=P_0/\Omega$. Equality in~\eqref{eq:certid} forces $Q_P=\omega/\Omega$, and convolution with $\pi$ is injective (recover $P$ from the first nonzero coefficient of $\pi$), so the maximiser is unique.
+\end{proof}
+
+This is the capacity-per-unit-cost form of the familiar duality for channel capacity (compare~\cite{Verdu90,AbdelGhaffar93}). The function $F_N$ is convex and finite on $(0,\infty)$ (since $I(X;Y)\le H(X)$ and $\sup_P\{H(X)-c\E X\}=\log\sum_x e^{-cx}$), and it decreases at least as fast as $c$ increases. If two allowed inputs have different output laws, $F_N$ is positive for small $c$, so
+\begin{equation}\label{eq:root}
+C_N\ \text{is the unique } c>0 \text{ with } F_N(c)=0 .
+\end{equation}
+For $N=1$ only one length is available and $C_1=\kappa$. Every capacity statement below is obtained by exhibiting, at each trial price $c$, a measure $\omega$ and an input $P_0$ satisfying the equality case of Lemma~\ref{lem:cert}, and then solving $\kappa+\log\Omega=0$. The main difficulty is always the same: a measure $\omega$ that makes all the row inequalities tight need not be the output of any \emph{nonnegative} input.
+
+\paragraph{Two exact tests for being an output.} For Bernoulli noise with $\tau=\pb/p$, a sequence $\omega_1,\dots,\omega_{N+1}$ is $\pb P_y+pP_{y-1}$ for some vector $P$ on $\{1,\dots,N\}$ if and only if
+\begin{equation}\label{eq:ftest}
+\sum_{j=0}^{N}(-\tau)^j\omega_{1+j}=0,
+\end{equation}
+and then $P$ is given by the signed prefixes $\pb(-\tau)^{k}P_{k+1}=\sum_{j=0}^{k}(-\tau)^j\omega_{1+j}$; nonnegativity of $P$ is the requirement that these prefixes alternate in sign. This is the factor test of Metya and Mukherjee~\cite[Theorem~2.4]{MM26}. For truncated geometric noise on $\{0,\dots,m\}$ the analogous condition is that the weighted residue sums of $\omega$ modulo $L$ agree (Section~\ref{sec:finite}).
+
+\section{The unrestricted Bernoulli channel}\label{sec:unres}
+\sgoal{Goal: state the known unrestricted answer in our units, and show the pairing argument that the finite-cap proofs reuse.}
+
+Let $Z\sim\mathrm{Bernoulli}(p)$, $\tau=\pb/p$ and $N=\infty$. For $b\in\mathbb R$ and $c>0$ put
+\begin{equation}\label{eq:G}
+\omega_y(b)=\exp\bigl\{-c(y-p)-h(p)-b(-\tau)^{y-1}\bigr\},\qquad y\ge1 .
+\end{equation}
+Because $\pb+p(-\tau)=0$, the tilt $b(-\tau)^{y-1}$ averages to zero under every row, so $\D(W_x\|\omega(b))=c\,x$ for all $x$ and all $b$.
+
+\begin{theorem}[Bouette et al.; Metya and Mukherjee]\label{thm:unres}
+Let $A=2$ and $N=\infty$.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item\cite[Thms~1.3, 1.4]{BPCR26} For $\varphi^{-2}\le p\le1/2$, $C=\log\varphi$, attained by odd lengths only. For $0<p<\varphi^{-2}$, $C$ is the root of $e^{c}-1=e^{cp-h(p)}$.
+\item\cite[Thm~5.1]{MM26} For $1/2<p<1$, $C=\min_{b\in\mathbb R}c(b)$, where $c(b)$ is the unique root of $\sum_{y\ge1}\omega_y(b)=1$. The minimiser $b$ is unique and positive, and the unique optimal input gives positive mass to every length and has a geometric tail. In the bits-based notation of~\cite[Conjecture~3.6]{BPCR26}, $c=\lambda\log 2$ and $b=\beta\log2$.
+\item\cite[Remark~5.2]{MM26} At $p=0$ and $p=1$ the channel is invertible and $C=\log2$. At $p=1$ the formula of~(b) holds only as an infimum over $b>0$: a finite normalising root exists only for $b>0$, and $c(b)\downarrow\log 2$ as $b\to\infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of (b), for later reference]
+Fix $c$ and minimise $Z(b)=\sum_y\omega_y(b)$, a strictly convex coercive function. At the minimiser $\sum_{j\ge0}(-\tau)^j\omega_{1+j}=0$, which is~\eqref{eq:ftest} with $N=\infty$. Put $v_j=\tau^j\omega_{1+j}>0$; the input is recovered from the alternating prefixes $\sum_{j\le k}(-1)^jv_j$, which must have sign $(-1)^k$. With $\gamma=\tau e^{-c}<1$,
+\[
+\frac{v_{2i}}{v_{2i+1}}=\gamma^{-1}\exp\{-b(1+\tau)\tau^{2i}\}\quad\text{increases strictly to }\gamma^{-1}>1,
+\]
+so the pair differences $v_{2i}-v_{2i+1}$ change sign at most once, from negative to positive. They sum to zero, hence every proper prefix of complete pairs is strictly negative. A prefix ending at an even index is positive because the omitted tail consists of pairs $-v_{2i+1}+v_{2i+2}$, each negative since $v_{2i+2}/v_{2i+1}=\gamma\exp\{-b(1+\tau)\tau^{2i+1}\}<1$ (here $b>0$ because $Z'(0)<0$). Lemma~\ref{lem:cert} then gives $F_\infty(c)=\log\min_bZ(b)$, and $C$ solves $\min_bZ(b)=1$. Full details, including the tail bound, are in~\cite[Lemma~2.6 and Theorem~5.1]{MM26}.
+\end{proof}
+
+At the ten values $p=0.55,\dots,0.99$ of~\cite[Table~1]{BPCR26}, the formula of part~(b) agrees with that table's approximation column to all seven printed decimals (the column truncates), and with an independent numerical solver to ten decimals. The table's bound column is rounded, so a few of its entries lie slightly below the exact value (for example $0.7581924$ against $0.7581924515$ bits at $p=0.75$); this is a matter of rounding only.
+
+\section{Finite caps}\label{sec:finite}
+\sgoal{Goal: the capacity and the optimal run-length law for every cap $N$ and every truncated geometric addition law, with Bernoulli extensions as the leading case. This is the main contribution.}
+
+\paragraph{Heuristic.} With a cap $N$ the receiver can still see length $N+m$, so the output alphabet is longer than the input alphabet by $m$. The ``ideal'' output that makes every row of the certificate tight is a tilted geometric law, as in Section~\ref{sec:unres}; but now the inverse convolution has $m$ more equations than unknowns, and a candidate output must pass the exact test~\eqref{eq:ftest} (or its residue-class analogue) \emph{and} have a nonnegative inverse. When extra copies are frequent enough ($\delta>1$), a single tilt does both, and every length is used. When they are rare, the tilt that fixes the last equation makes some inputs negative; the remedy is to give up some inputs entirely. Using only lengths $\equiv 1 \pmod L$ (``lattice'' inputs, odd lengths in the Bernoulli case) produces disjoint output intervals and costs nothing in the certificate, but wastes the top of the range when $N+m$ is not a multiple of $L$. The optimal law is a lattice prefix followed by one terminal segment that uses two residue classes, and a single scalar test decides where the segment starts.
+
+\subsection{Truncated geometric noise}\label{sec:geomnoise}
+Fix $L=m+1\ge2$ and $\delta>0$, and let $\pi_a=\delta^a/S_\delta$ for $0\le a<L$, with $S_\delta=\sum_{a<L}\delta^a$, mean $\mu=\E Z$ and $\tau=1/\delta$. Bernoulli extensions are $L=2$, $\delta=p/\pb$. In this section we index inputs by $i=x-1\in\{0,\dots,N-1\}$ (cost $i+1$) and outputs by $j=y-1$; both shift by one, so nothing changes but the labels. Let $M=N+L-1$ be the number of output cells when $N<\infty$ and $M=\infty$ otherwise. For a trial price $c$ put $T=\tau^L$ and $u=\tau e^{-c}$, and consider unnormalised outputs
+\begin{equation}\label{eq:ref}
+\omega_j=\Lambda\,e^{-cj}e^{-\vartheta_j},\qquad \Lambda=e^{-H(\pi)-c(1-\mu)},\qquad \tilde\omega_j=\tau^j\omega_j,\qquad 0\le j<M,
+\end{equation}
+extended by zero outside $[0,M)$. Define the weighted increments and residuals
+\begin{equation}\label{eq:incr}
+\zeta_i=\sum_{k\ge0}\bigl(\tilde\omega_{i-kL}-\tilde\omega_{i-kL-1}\bigr),\qquad R_i=\sum_{a=0}^{L-1}\delta^a\vartheta_{i+a}.
+\end{equation}
+If $\omega=x*\pi$ then $\tilde\omega_j$ is the sum of the last $L$ values of $z_i=\tau^ix_i/S_\delta$, and differencing gives $z_i=\zeta_i$. A direct computation gives $\D(W_i\|\omega)=c(i+1)+R_i/S_\delta$. By Lemma~\ref{lem:cert} the task is therefore to choose $\vartheta$ so that
+\begin{equation}\label{eq:task}
+\zeta_i\ge0\ (0\le i<N),\qquad \zeta_i=0\ (N\le i<M),\qquad R_i\le0,\qquad \zeta_iR_i=0\quad(0\le i<N).
+\end{equation}
+
+\begin{theorem}[Every cap, truncated geometric noise]\label{thm:geom}
+For the choices of $\vartheta$ below, $F_N(c)=\kappa+\log\sum_{j<M}\omega_j$, and the unique optimal input of the penalised problem is proportional to $\delta^i\zeta_i$. Consequently $C_N$ is the unique root of $(A-1)\sum_{j<M}\omega_j=1$ (for $N\ge2$).
+\begin{enumerate}[label=(\alph*),itemsep=2pt]
+\item If $\delta>1$, or if $N<\infty$ and $u>1$, use the equal-sums rule~\eqref{eq:equal}. Every length is used.
+\item If $N=\infty$ and $\delta\le1$: for $u>1$ take $\vartheta\equiv0$ (every length used); for $u\le1$ take $\omega_{kL+a}=e^{-c(1+kL)}\pi_a$, $0\le a<L$, which uses only the lattice inputs $i=kL$.
+\item If $N<\infty$, $\delta\le1$ and $u\le1$, use the two-group rule~\eqref{eq:two}. If $\sigma=M\bmod L$ is zero, only the lattice inputs $i=kL$ are used. Otherwise, after a possibly empty prefix in which only $i=kL$ is used, both residues $i\equiv0$ and $i\equiv\sigma\pmod L$ are used at every allowed position of a terminal segment, and no other input is used.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Equal sums.} For $a=0,\dots,L-1$ choose constants $d_a$ with
+\begin{equation}\label{eq:equal}
+\vartheta_{kL+a}=T^kd_a,\qquad \sum_a\delta^ad_a=0,\qquad \sum_{k:\,kL+a<M}u^{kL+a}\exp(-T^kd_a)\ \text{ independent of } a.
+\end{equation}
+These equations have a unique solution. Each residue sum is a continuous strictly decreasing function of $d_a$ with range $(0,\infty)$ (in the infinite case $T<1$ and $u<1$, so the series converge locally uniformly). Invert the sums at a common positive value, then move that value until the weighted average $\sum_a\delta^ad_a$ of the inverses vanishes; this is again a strictly monotone equation. Because $\delta^L\vartheta_{i+L}=\vartheta_i$ and $R_0=0$, every residual $R_i$ vanishes.
+
+\begin{proof}[Proof of Theorem~\ref{thm:geom}(a)]
+For fixed residue $a$, compare the sequences $\tilde\omega_{kL+a}$ and $\tilde\omega_{kL+a-1}$ (with an initial zero when $a=k=0$). By~\eqref{eq:equal} they have equal totals. On their common range, for $a>0$, the ratio of consecutive terms is $u\exp\{T^k(d_{a-1}-d_a)\}$. If $\delta>1$, the untilted residue sums carry factors $u^a$ with nonincreasing numbers of terms, so $d_0>d_1>\dots>d_{L-1}$, and the ratio decreases strictly in $k$. For $a=0$ the first difference is positive, and later ratios are $u\exp\{T^{k-1}(d_{L-1}-Td_0)\}<1$ because $d_0>0>d_{L-1}$. If $u>1$ then $T>1$, and every ratio (including the wrap from residue $L-1$ to $0$) either stays above one or decreases strictly; the first term at the wrap is still positive, and in the finite case an unpaired last predecessor gives a negative difference.
+
+So at each residue the differences change sign at most once, from positive to negative, and equal totals make every partial sum nonnegative. A partial sum at $i<N$ is in fact strictly positive: its sequence still has a later nonzero comparison (since $i+L-1<M$), and a balanced proper prefix followed by a nonpositive tail would force the whole tail to vanish, which a strictly monotone ratio forbids. At $i\ge N$ both sequences are exhausted and the sum is zero. In the infinite case $x_i\le\omega_i/\pi_0$ gives a finite mean. Lemma~\ref{lem:cert} completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:geom}(b)]
+For $u>1$ the inverse of $\omega_j=\Lambda e^{-cj}$ is nonnegative: in generating functions the factor $(1-\delta z)/\{(1-e^{-c}z)(1-\delta^Lz^L)\}$ has nonnegative coefficients because $e^{-c}>\delta$; all residuals vanish. For $u\le1$ the stated output comes from $x_{kL}=e^{-c(1+kL)}$ and zero elsewhere, whose output intervals $[kL,kL+L)$ are disjoint. Its tilt is $\vartheta_{kL+a}=(a-\mu)\log u$. The row starting at $kL$ has zero residual, and a row shifted by $0<h<L$ has
+$\delta^hR_{kL+h}=(\delta^L-1)\log u\sum_{a<h}\delta^a(a-\mu)\le0$, since both factors outside the sum have fixed signs and the partial sums of $\delta^a(a-\mu)$ are nonpositive. In particular the zero-error lattice code is optimal exactly when $e^{-c_0}\le\delta\le1$, where $c_0$ is its rate.
+\end{proof}
+
+\paragraph{Two groups.} Write $M=KL+\sigma$ with $K\ge1$. If $\sigma=0$ the lattice construction of part~(b), restricted to $K$ blocks, proves part~(c). Suppose $1\le\sigma<L$ and split residues into $\mathcal G_1=[0,\sigma)$ and $\mathcal G_2=[\sigma,L)$. Put
+\[
+S_g=\sum_{a\in\mathcal G_g}\delta^a,\quad \mu_g=\frac1{S_g}\sum_{a\in\mathcal G_g}a\delta^a,\quad \gamma=\frac{S_1}{S_2},\quad \alpha=u^{\mu_2-\mu_1},\quad d^*=-\frac{\log\alpha}{1+\gamma}\ge0,\quad U=u^L,
+\]
+and for $1\le J\le K$
+\[
+G_J(b)=\sum_{k=0}^{J}U^ke^{-bT^k}-\alpha\sum_{k=0}^{J-1}U^ke^{\gamma bT^k}.
+\]
+Let $J$ be the largest index with $G_J(d^*)>0$; it exists because the first pair cancels at $d^*$, leaving $G_1(d^*)>0$. Let $b$ be the unique root of $G_J$; it exceeds $d^*$. The first $K-J$ complete blocks use the lattice formula. On the last $JL+\sigma$ output cells put $a_0=(K-J)L$, $\Lambda'=\Lambda u^{a_0+\mu_1}$ and
+\begin{equation}\label{eq:two}
+\tilde\omega_{a_0+kL+a}=\begin{cases}\Lambda'U^ke^{-bT^k}, & a\in\mathcal G_1,\ 0\le k\le J,\\ \Lambda'\alpha U^ke^{\gamma bT^k}, & a\in\mathcal G_2,\ 0\le k<J.\end{cases}
+\end{equation}
+The rule needs $K$ scalar tests and one strictly monotone root, however many supports are conceivable.
+
+\begin{proof}[Proof of Theorem~\ref{thm:geom}(c)]
+Within each lattice block $\tilde\omega$ is constant. Formula~\eqref{eq:two} gives equal group totals. For $k<J$ the group-2 value exceeds the group-1 value at the same $k$ (because $bT^k>d^*$) and exceeds the group-1 value at $k+1$ (because $\alpha\ge U$ and $b>0$). Apply~\eqref{eq:incr} inside the terminal segment, extended by zero on both sides: the differences at residue $\sigma$ are positive until the final subtraction; at residue $0$ the first is positive and every later comparison is negative until the total reaches zero; all other differences vanish. So the input has exactly the stated support. Separate segments use disjoint output intervals, so their inverses add.
+
+For the residuals set $\tilde R_i=\delta^iR_i$; then $\tilde R_{i+1}-\tilde R_i=\delta^i(\delta^L\vartheta_{i+L}-\vartheta_i)$ for $i+1<N$. On the terminal segment the tilt is $(a-\mu_g)\log u$ plus $bT^k$ on group 1 and $-\gamma bT^k$ on group 2; on earlier blocks the same holds with $bT^k$ replaced by $d^*$, since $\mu$ is the weighted mean of the two group means. Hence $\tilde R_{kL}=0$ at every allowed block start and $\tilde R_{kL+\sigma}=0$ inside the terminal segment. Between consecutive lattice blocks the residual is nonpositive as in part~(b). At the join the change from residue $0$ to $\sigma$ has the sign of $\delta^Lb-d^*$; if $J<K$ then
+\[
+0\ge G_{J+1}(d^*)=U\,G_J(Td^*),
+\]
+so $b\le Td^*$, as required. Between successive group boundaries the bracket in the difference formula is affine in $a$ with slope $(\delta^L-1)\log u\ge0$, so the differences change sign only from negative to positive and the maximum of $\tilde R$ is at a group boundary; the last allowed index, $(K-1)L+\sigma$, is one. All conditions of~\eqref{eq:task} hold, and Lemma~\ref{lem:cert} applies.
+\end{proof}
+
+At $\delta=1$ or $u=1$ the rules apply without a limiting argument. Note that the \emph{case} is decided at the trial price $c$; since $C_N$ is the root of a continuous increasing family, one evaluates the rule on a grid of trial prices and solves, or simply checks the case at the computed root.
+
+\subsection{Bernoulli extensions: an explicit rule}\label{sec:bern}
+For Bernoulli extensions ($L=2$) Theorem~\ref{thm:geom} becomes a rule on run lengths that a reader can apply by hand. Return to lengths $x\in\{1,\dots,N\}$ and outputs $y\in\{1,\dots,N+1\}$, and write $\tau=\pb/p$, $u=\tau e^{-c}$, $s_j=(-\tau)^j$, $G_y=e^{-c(y-p)-h(p)}$. A \emph{block} of size $\ell$ starting at length $l$ uses inputs $l,\dots,l+\ell-1$ and outputs $l,\dots,l+\ell$. For each block size let $b_\ell$ be the unique real root of
+\begin{equation}\label{eq:block}
+\Phi_\ell(b)=\sum_{j=0}^{\ell}(-u)^je^{-bs_j},\qquad \Phi_\ell(b_\ell)=0,
+\end{equation}
+and give the block the output weights $\omega_{l+j}=G_{l+j}e^{-b_\ell s_j}$. Each $\Phi_\ell$ decreases strictly from $+\infty$ to $-\infty$. Put $B=-\log u/(1+\tau)$, so $b_1=B$.
+
+\begin{corollary}[Bernoulli extensions, every cap]\label{cor:bern}
+Let $N\ge2$ and $c>0$. Starting at length $1$ use the following blocks:
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item if $\tau\le1$ (that is, $p\ge1/2$) or $u\ge1$: one block of size $N$;
+\item if $\tau>1$, $u<1$ and $N$ is odd: singletons at the odd lengths $1,3,\dots,N$;
+\item if $\tau>1$, $u<1$ and $N$ is even: let $\ell^*$ be the largest even integer in $[2,N]$ with $\Phi_{\ell^*}(B)>0$; singletons at $1,3,\dots,N-\ell^*-1$ and one final block of size $\ell^*$ starting at $N-\ell^*+1$.
+\end{enumerate}
+Then $C_N$ is the unique root of $(A-1)\sum_y\omega_y=1$, the unique optimal input is obtained by inverting each block with the signed prefixes of~\eqref{eq:ftest} and normalising, and it gives positive mass to every input in the blocks used, except that in case~(i) with $N$ odd and $\tau=1$ or $u=1$ only odd lengths receive positive mass.
+\end{corollary}
+
+For $N=1$, $C_1=\kappa$. Example: at $p=0.45$, $N=16$, $A=2$ the rule selects the lengths $1,3,5,7,9,11$ followed by the block $13,14,15,16$. The parity of the cap matters: an odd cap never uses an even length when $p<1/2$ and $u<1$, while an even cap uses the even lengths at the top of the range.
+
+\begin{proof}
+This is Theorem~\ref{thm:geom} at $L=2$; we give the direct argument, which is short. The root in~\eqref{eq:block} is the last convolution equation of each block. For a block of size $\ell$ let $v_j=u^je^{-b_\ell s_j}$ and $\Sigma_k=\sum_{j\le k}(-1)^jv_j$; the inverse is nonnegative iff $\Sigma_k$ has sign $(-1)^k$ or vanishes for $k<\ell$, and $\Sigma_\ell=0$. Use
+\[
+\frac{v_{2i}}{v_{2i+1}}=u^{-1}e^{-b_\ell(1+\tau)\tau^{2i}},\qquad \frac{v_{2i+1}}{v_{2i+2}}=u^{-1}e^{b_\ell(1+\tau)\tau^{2i+1}},
+\]
+for pairs with both indices in range.
+\begin{itemize}[itemsep=1pt]
+\item $\tau\le1$: then $u<1$ and $\Phi_\ell(0)>0$, so $b_\ell>0$. The first ratio is nondecreasing, so complete-pair differences pass at most once from negative to positive; their total is nonpositive (a last unpaired even term is positive), so prefixes of complete pairs are nonpositive. The second ratio exceeds one, so every suffix starting at an odd index is strictly negative. Zero proper prefixes occur only for $\tau=1$ and $\ell$ odd, when all pairs cancel.
+\item $\tau>1$, $u\ge1$, $\ell$ odd: $b_\ell\le0$ since $\Phi_\ell(0)\le0$. The first ratio is nondecreasing with total paired difference zero; the second is at most one, so a prefix ending at an even index is at least $v_0$. Complete cancellation happens only at $u=1$.
+\item $\tau>1$, $u\ge1$, $\ell$ even: $b_\ell>0$, the first ratio is below one, the second increases, so the differences $-v_{2i+1}+v_{2i+2}$ pass at most from positive to negative; their total is $-v_0<0$, so every nonempty terminal sum is negative.
+\item Case (iii): $\Phi_2(B)>0$ because the first pair cancels at $B$, so $\ell^*$ exists and $b_{\ell^*}>B>0$. In the final block the first ratio is below one and the second above one, which gives the signs. Singletons always invert positively.
+\end{itemize}
+Every used block satisfies $\D(W_x\|\omega)=cx$ on its inputs. At an unused input between a singleton and a following block of size $\ell$, the excess $\D(W_x\|\omega)-cx$ equals $p(b_\ell-\tau^2B)$; between two singletons it is $p(B-\tau^2B)\le0$. If the final block in case~(iii) has a predecessor, maximality of $\ell^*$ gives $0\ge\Phi_{\ell^*+2}(B)=u^2\Phi_{\ell^*}(\tau^2B)$, hence $b_{\ell^*}\le\tau^2B$. Lemma~\ref{lem:cert} applies, and injectivity of the recursion gives uniqueness.
+\end{proof}
+
+\begin{remark}[Tight but unused lengths]
+At $p=1/2$ with an odd cap, and at the plateau boundary more generally, some unused lengths have zero excess in the certificate. They are optimal to omit but cost nothing to add in first order, so iterative solvers (Blahut--Arimoto) converge only slowly to zero mass on them. The support statements above refer to the exact optimiser.
+\end{remark}
+
+\subsection{The closed form of Bouette et al.\ for small extension probabilities}\label{sec:bpcr}
+For $p\le1/2$ and cap $\tau_{\mathrm{cap}}=N$, Theorem~4.4 of~\cite{BPCR26} defines $\lambda_{N,p}\in(0,1)$ as the root of their equation~(26), which is the normalisation $\sum_{y=1}^{N+1}G_y=1$ of the untilted output $G_y=2^{-\lambda(y-p)-h_2(p)}$ (in bits), and states $C(p,N)=\lambda_{N,p}$ whenever $p\le1/(2^{\lambda_{N,p}}+1)$. In our notation that hypothesis reads $u\ge1$. Their proof inverts the first $N$ output equations (their equation~(27)) and checks that the resulting input is nonnegative; the $(N+1)$-st equation, $G_{N+1}=p\,P_N$, is not imposed.
+
+\begin{proposition}\label{prop:bpcr}
+Let $N\ge2$ and $0<p\le1/2$, and let $c_{26}=\lambda_{N,p}\log2$. Then $C_N\le c_{26}$, with equality if and only if $N$ is odd and $u=\tau e^{-c_{26}}=1$. In particular the equality in~\cite[Theorem~4.4]{BPCR26}, and the second branch of~\cite[Corollary~4.5]{BPCR26}, hold only at that junction point, where they agree with~\cite[Theorem~4.1]{BPCR26}.
+\end{proposition}
+\begin{proof}
+Every row of $G$ is tight: $\D(W_x\|G)=c\,x$. Lemma~\ref{lem:cert} gives $F_N(c)\le\log\sum_yG_y$, so $F_N(c_{26})\le0$ and $C_N\le c_{26}$. If $C_N=c_{26}$, an optimal input exists (the input simplex is compact and the ratio continuous), and it achieves equality in~\eqref{eq:certid} with $\omega=G$, which forces its output to equal $G$. By~\eqref{eq:ftest} this requires
+\[
+\sum_{j=0}^{N}(-\tau)^jG_{1+j}=G_1\,\frac{1-(-u)^{N+1}}{1+u}=0,
+\]
+which holds only for $N$ odd and $u=1$. Conversely at that point the odd-length singletons of Corollary~\ref{cor:bern}(ii) realise $G$.
+\end{proof}
+
+\begin{table}[ht]\centering\small
+\caption{Capacity with cap $N$ versus the closed form of~\cite[eq.~(26)]{BPCR26}, in bits per input symbol. Both columns are rigorous enclosures (ball arithmetic); the capacity enclosure is the rate of an explicit rational input (lower) and the largest normalised row divergence for its output (upper). In every row the hypothesis of~\cite[Theorem~4.4]{BPCR26} holds. Each enclosure has width below $10^{-12}$; we print ten digits.}\label{tab:bpcr}
+\begin{tabular}{@{}rrccc@{}}
+\toprule
+$p$ & $N$ & capacity $C_N$ & eq.~(26) value & excess \\\midrule
+0.25 & 2 & 0.4004242372 & 0.4711576451 & $>7.073\times10^{-2}$ \\
+0.25 & 3 & 0.5751076367 & 0.5948852799 & $>1.978\times10^{-2}$ \\
+0.25 & 4 & 0.6404292839 & 0.6521234595 & $>1.169\times10^{-2}$ \\
+0.05 & 2 & 0.5834382177 & 0.7273308551 & $>1.439\times10^{-1}$ \\
+0.2 & 4 & 0.6668163391 & 0.6811967876 & $>1.438\times10^{-2}$ \\
+0.1 & 5 & 0.7848473106 & 0.7953281133 & $>1.048\times10^{-2}$ \\
+0.35 & 3 & 0.5531044131 & 0.5570308936 & $>3.926\times10^{-3}$ \\
+0.3 & 7 & 0.6885639896 & 0.6896724526 & $>1.108\times10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The other parts of~\cite{BPCR26} concerning caps are unaffected. Their Theorem~4.1 (odd caps near the plateau) agrees with Corollary~\ref{cor:bern}(ii). Equation~(26) remains a valid upper bound. Their Lemma~4.6 (the optimal input for large even caps does not have full support when $\varphi^{-2}<p<1/2$) is consistent with, and sharpened by, Corollary~\ref{cor:bern}(iii). Their lower bound $C(p,N)>\lambda^*_p-1.8\cdot1.3^{-N}$ bits was derived from $\lambda_{N,p}$, but it also follows from Proposition~\ref{prop:trunc} below: since $C\ge\log\varphi$, $C-C_N\le-\log(1-\varphi^{-N})$ nats, which is below $1.8\cdot1.3^{-N}\log 2$ for every $N\ge2$ (and trivially for $N=1$).
+
+\section{The cost of a run-length cap}\label{sec:trunc}
+\sgoal{Goal: how much capacity is lost by forbidding runs longer than $N$; the answer is a loss of order $e^{-CN}$, i.e.\ a constant factor per extra allowed length.}
+
+\begin{proposition}[Any addition law]\label{prop:trunc}
+For every alphabet size $A$ and every bounded addition law with $C>0$,
+\[
+0\le C-C_N\le-\log\bigl(1-e^{-CN}\bigr)\qquad\text{nats per input symbol}.
+\]
+If $Z<L$ almost surely, $C$ may be replaced on the right by the zero-error lattice rate $c_0$ ($e^{-c_0}+e^{-Lc_0}=1$), which is a lower bound for $C$.
+\end{proposition}
+\begin{proof}
+Reveal to the receiver whether $X>N$; this can only increase information. Given $X>N$, subtract $N$ from both input and output: the channel is shift invariant and the cost falls by $N$. Maximising the binary entropy of the revealed event plus the two conditional contributions over its probability gives $e^{F_\infty(c)}\le e^{F_N(c)}+e^{-cN+F_\infty(c)}$. At $c=C$, $F_\infty(C)=0$, so $F_N(C)\ge\log(1-e^{-CN})$. Since $F_N$ decreases at least at unit rate and $F_N(C_N)=0$, $F_N(C)\le-(C-C_N)$. The lattice input $x=1+kL$ with mass $e^{-c_0(1+kL)}$ has disjoint output intervals and rate $c_0$, so $C\ge c_0$, and the right side decreases in $C$.
+\end{proof}
+
+For Bernoulli extensions with $A=2$ the loss is of exact order $e^{-CN}$:
+
+\begin{proposition}[Bernoulli extensions]\label{prop:berntrunc}
+For $A=2$, all $0\le p\le1$ and all $N\ge1$,
+\[
+\tfrac1{160}e^{-CN}\le C-C_N\le-\log(1-e^{-CN})\le 2.62\,e^{-CN}.
+\]
+\end{proposition}
+\begin{proof}
+The upper bound is Proposition~\ref{prop:trunc}, with $-\log(1-z)\le z/(1-z)$ and $e^{-C}\le\varphi^{-1}$ for $N\ge2$ (for $N=1$, $C-C_1=C\le\log 2\le 2.62e^{-C}$). For the lower bound let $Q^*$ be the unrestricted optimal output (Theorem~\ref{thm:unres}), whose rows satisfy $\D(W_x\|Q^*)\le Cx$, and let $P_N$ be the optimal capped input with mean $\bar x_N$ and output supported on $y\le N+1$. By~\eqref{eq:certid} with $\omega=Q^*$,
+\[
+(C_N-C)\bar x_N=I(P_N)-C\bar x_N\le-\D(Q_{P_N}\|Q^*)\le\log Q^*(y\le N+1)\le-Q^*(y>N+1).
+\]
+One of the lengths $y=N+2,N+3$ has $Q^*_y\ge e^{-CN}/16$: for $p>1/2$ take the one at which the tilt in~\eqref{eq:G} is positive (mass at least $e^{-C(y-p)-h(p)}$); on the plateau take the odd one (mass $\pb e^{-Cy}$ with $\pb\ge1/2$); on the geometric branch and at the endpoints the untilted mass suffices; in all cases use $C\le\log2$, $h(p)\le\log 2$. Finally $\bar x_N\le10$: for $N\ge3$ lengths $1,3$ alone give $C_N\ge0.38>(\log 2)/2$, while $H(X)/\E X\le\log(e\bar x)/\bar x<(\log2)/2$ once $\bar x\ge10$; for $N\le2$ it is immediate.
+\end{proof}
+
+The constants are not sharp. On a grid of $11$ values of $p$ (including the endpoints and the plateau) and $1\le N\le18$, the normalised loss $(C-C_N)e^{CN}$ lies between $0.2768$ and $1.3863$; the maximum $2\log2$ occurs at $N=1$ with $p\in\{0,1\}$, where Proposition~\ref{prop:trunc} is exact. For increasing noise there is a leading constant:
+
+\begin{proposition}[Leading term]\label{prop:lead}
+Let $A=2$ and $\pi_a\propto\delta^a$ with $\delta>1$ (for Bernoulli extensions: $p>1/2$). Let $\bar x_*$ be the mean length under the unrestricted optimal input and $H=H(\pi)$. Then, as $N\to\infty$,
+\[
+C-C_N\sim\frac{e^{-H-C(1-\mu)}\,e^{-C(N+L-1)}}{(1-e^{-C})\,\bar x_*};\qquad\text{for Bernoulli: } C-C_N\sim\frac{e^{-C(N+2-p)-h(p)}}{(1-e^{-C})\,\bar x_*}.
+\]
+\end{proposition}
+\begin{proof}
+At a fixed trial price the total mass in~\eqref{eq:ref} is strictly convex in $(d_a)$ restricted to $\sum\delta^ad_a=0$, and its stationary equations are~\eqref{eq:equal}. Its Hessian is uniformly positive near the infinite solution $d^\infty$ already from the first block. Removing the tail beyond $M$ subtracts $\Lambda e^{-cM}(1+O(\tau^M))/(1-e^{-c})$ from the value and $O((\tau e^{-c})^M)$ from the gradient, so the finite minimiser is within $O((\tau e^{-c})^M)$ of $d^\infty$ and re-optimising changes the value by $O((\tau e^{-c})^{2M})$. These estimates hold locally uniformly in $c$ by the implicit function theorem and geometric bounds on differentiated series. At $c=C$ the derivative of the infinite log mass is $-\sum_j(j+1-\mu)\omega_j=-\bar x_*$ by stationarity, and the finite derivatives converge to it locally uniformly. Proposition~\ref{prop:trunc} and the mean value theorem give the claim; for $L=2$, $\mu=p$, $H=h(p)$ and $M=N+1$.
+\end{proof}
+
+At $p=0.6,0.75,0.9$ the ratio of the true loss to this prediction is $1.028,1.020,1.011$ at $N=10$ and $1.0022,1.0013,1.0005$ at $N=16$ (Appendix~\ref{app:repro}).
+
+\section{Shape of the unrestricted binary capacity}\label{sec:shape}
+\sgoal{Goal: describe the whole curve $p\mapsto C(p)$ for $A=2$, $N=\infty$: where it falls, where it is flat, where it rises, and how fast.}
+
+\begin{theorem}[Monotone shape]\label{thm:mono}
+For $A=2$ and $N=\infty$, $C(p)$ decreases strictly on $(0,\varphi^{-2})$, equals $\log\varphi$ on $[\varphi^{-2},1/2]$ and increases strictly on $(1/2,1)$; it is continuous on $[0,1]$ with $C(0)=C(1)=\log 2$.
+\end{theorem}
+
+\begin{theorem}[Curvature where the plateau ends]\label{thm:curv}
+As $\delta\downarrow0$,
+\[
+C\bigl(\tfrac12+\delta\bigr)=\log\varphi+\frac{8(\log\varphi)^2}{\sqrt5}\,\delta^2+O(\delta^3).
+\]
+The coefficient is $0.8284715$ nats, about $1.1952317$ bits. The capacity is constant immediately to the left of $1/2$, so $C$ is $C^1$ but not $C^2$ at $p=1/2$.
+\end{theorem}
+This closes the gap between the quadratic lower bound and the linear upper bound of~\cite[Theorems~3.4 and~3.5]{BPCR26} near $p=1/2$; the same coefficient also follows from the general expansion of Theorem~\ref{thm:surface} at $L=2$.
+
+\begin{theorem}[Near deterministic extension]\label{thm:near1}
+Write $p=1-q$ and $W=q\log(2/q)$. As $q\downarrow0$,
+\[
+C(1-q)=\log2-\frac{q+W}{4}+\frac{W^2+7q^2}{32}+O(W^3).
+\]
+\end{theorem}
+In bits the first correction is the leading loss $h(q)/(4\log2)$ of~\cite[Section~3.4.1]{BPCR26} (note $h(q)=W+q-q\log 2+O(q^2)$), and the expansion identifies the next terms. The proofs of Theorems~\ref{thm:mono}--\ref{thm:near1} are in Appendix~\ref{app:shape}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{data/figure_capacity.pdf}
+\caption{Left: capacity of the binary Bernoulli sticky channel in bits per input symbol, without a cap and with caps $N=2,3,4,6$; the dotted line is the zero-error odd-length code ($\log_2\varphi$); the dashed curve is the closed form of~\cite[eq.~(26)]{BPCR26} for $N=3$, plotted where its hypothesis holds; it lies above the true $N=3$ curve except at one point. Right: which run lengths the optimal input uses (dark cells) at cap $N=16$, as a function of $p$. Unused lengths (light cells) occur only in a window around the plateau $[\varphi^{-2},1/2]$, slightly wider on the left because the capped capacity is smaller; there the optimal input uses odd lengths followed by a block of consecutive lengths at the top, as in Corollary~\ref{cor:bern}(iii). Computed with the independent solver and Corollary~\ref{cor:bern} (Appendix~\ref{app:repro}).}\label{fig:cap}
+\end{figure}
+
+\section{Which addition law is worst at a given mean?}\label{sec:worst}
+\sgoal{Goal: a designer may know only the average number of added copies and its maximum. What is the guaranteed capacity? We describe the least favourable law near the two ends of the mean range and certify intermediate cases.}
+
+Fix the largest possible addition $m$ and write $L=m+1$, $A=2$, $N=\infty$. Bouette et al.~\cite[Theorem~1.7]{BPCR26} give the sharp worst capacity for means below $m/2$ and a strict improvement over the lattice code above it; here we study the range above $m/2$. Let $c_0$ be the lattice rate, $b_0=e^{-Lc_0}$, $\bar k=b_0/(1-b_0)$ and $V=b_0/(1-b_0)^2$ (mean and variance of the block index under the lattice input), and $\bar\ell=1+L\bar k$ (its mean length). Let $\nu$ be the uniform law on $\{0,\dots,m\}$ and, for $1\le s,t<L$,
+\[
+\Theta_s=\sum_{a=L-s}^{L-1}\pi_a-\frac sL,\qquad e_s(a)=\one\{a<s\}-\frac sL,\qquad \Sigma_{st}=\E_\nu e_se_t=\frac{\min(s,t)}L-\frac{st}{L^2}.
+\]
+The matrix $\Sigma$ is positive definite.
+
+\begin{theorem}[Quadratic law near uniform noise]\label{thm:surface}
+With $\eta=\|\pi-\nu\|_1\to0$, uniformly,
+\[
+C(\pi)=c_0+\frac1{\bar\ell}\max_{\mathbf q\in[0,\infty)^{L-1}}\Bigl\{c_0L\,\Theta^\top\mathbf q-\frac{\mathbf q^\top\Sigma\mathbf q}{2V}\Bigr\}+o(\eta^2).
+\]
+\end{theorem}
+
+\begin{corollary}[Worst law just above the midpoint]\label{cor:minsurface}
+Let $\sigma_Z^2=(L^2-1)/12$ and $\bar a=(L-1)/2$. As $\upsilon\downarrow0$,
+\[
+\min_{\E_\pi Z=\bar a+\upsilon}C(\pi)=c_0+\frac{Vc_0^2L^2}{2\bar\ell\sigma_Z^2}\,\upsilon^2+o(\upsilon^2),
+\]
+and every law attaining this to $o(\upsilon^2)$ satisfies $\pi_a=L^{-1}+\upsilon(a-\bar a)/(L\sigma_Z^2)+o(\upsilon)$.
+\end{corollary}
+At $L=2$ this is Theorem~\ref{thm:curv}. For $L>2$ the perturbation is tangent to the truncated geometric family, but the family itself is not least favourable:
+
+\begin{theorem}[The geometric law is never worst]\label{thm:nongeom}
+For every $L\ge3$ and $\delta>1$, the truncated geometric law $\pi_a\propto\delta^a$ does not minimise $C$ among laws on $\{0,\dots,L-1\}$ with the same mean. Moving a small mass from additions $0$ and $2$ to addition $1$ (preserving the mean) strictly decreases capacity.
+\end{theorem}
+
+Near the largest mean the worst law is far from geometric. Write $J=m-Z$ for the deficit, so the channel is invertible when $J\equiv0$, and let $\underline C_m(\varepsilon)$ be the least capacity over laws on $\{0,\dots,m\}$ with $\E J=\varepsilon$.
+
+\begin{theorem}[Least favourable law near the maximum mean]\label{thm:powers}
+Put $\mathfrak a_j=j(j+3)/4$ and $\mathfrak b_j=j(j-1)/4$. For fixed $m$ and $\varepsilon\downarrow0$, every minimising law satisfies $\Pr(J=j)\sim2^{-\mathfrak b_j}\varepsilon^{\mathfrak a_j}$ for $1\le j\le m$, and for $m\ge2$
+\[
+\underline C_{m-1}(\varepsilon)-\underline C_m(\varepsilon)\sim\tfrac14\,2^{-\mathfrak b_m}\varepsilon^{\mathfrak a_m}.
+\]
+In particular $\underline C_m=\underline C_1-\varepsilon^{5/2}/(4\sqrt2)+o(\varepsilon^{5/2})$ for every $m\ge2$, where $\underline C_1$ is the Bernoulli capacity at $p=1-\varepsilon$.
+\end{theorem}
+The first deficit probabilities have orders $\varepsilon,\varepsilon^{5/2},\varepsilon^{9/2},\varepsilon^{7}$, whereas a truncated geometric law of the same mean has $\Pr(J=2)\asymp\varepsilon^2$.
+
+For intermediate means there is no closed form, but the worst capacity can be certified. For a finite input $x$ (zero-based, cost $i+1$, mean cost $\ell(x)$) and a positive law $\pi$ with mean $\mu$ and output $\omega=x*\pi$, put $g_j=\log\pi_j-\sum_ix_i\log\omega_{i+j}$ and
+\[
+\underline R(x,\pi)=\frac{\min\{\pi'^\top g:\ \pi'\ \text{a law on }\{0..m\}\text{ with mean }\mu\}}{\ell(x)},\qquad
+\overline R_N(x,\pi)=\max_{0\le i<N}\frac{\D(W_i^\pi\|\omega)}{i+1}.
+\]
+
+\begin{theorem}[Certified worst rates]\label{thm:boundedmin}
+Let $C_N^{\min}(\mu)$ and $C^{\min}(\mu)$ be the least capped and uncapped capacities over laws on $\{0,\dots,m\}$ with mean $\mu$. For every such pair with $x$ supported on $\{0,\dots,N-1\}$,
+\[
+\underline R\le C_N^{\min}(\mu)\le\overline R_N,\qquad \underline R\le C^{\min}(\mu)\le\overline R_N-\log(1-e^{-\underline cN}),\quad \underline c=\max\{\underline R,c_0\}.
+\]
+At every finite $N$ some pair makes the first two bounds equal, and for rational $\mu$ there is an algorithm producing certified intervals of any prescribed width.
+\end{theorem}
+
+\begin{table}[ht]\centering\small
+\caption{Worst capacity for at most two added copies and mean $10/7$, in bits per input symbol (rigorous enclosures, including the tail beyond the cap). The minimising law is approximately $(0.12996,\,0.31151,\,0.55853)$.}\label{tab:lf}
+\begin{tabular}{@{}lcc@{}}\toprule
+Addition law & lower bound & upper bound\\\midrule
+geometric $(1,2,4)/7$ & 0.6137297075 & 0.6137297076 \\
+near-minimiser (rational) & 0.6129471991 & 0.6129471992 \\
+minimum over all laws & 0.6129471956 & 0.6129471992 \\
+\bottomrule\end{tabular}
+\end{table}
+
+Proofs of Theorems~\ref{thm:surface}--\ref{thm:boundedmin} are in Appendix~\ref{app:worst}.
+
+\section{Larger alphabets and a DNA-like example}\label{sec:qary}
+\sgoal{Goal: DNA has four letters; show what changes for $A$-ary symbols and give the numbers a practitioner would want.}
+
+With $A$ symbols each new run has $A-1$ choices, which adds $\kappa=\log(A-1)$ nats per run to the numerator of~\eqref{eq:cpuc}. All certificates above are built at a fixed trial price and do not involve $\kappa$; only the normalisation changes from $\sum\omega=1$ to $(A-1)\sum\omega=1$. Hence Theorem~\ref{thm:geom}, Corollary~\ref{cor:bern} and Propositions~\ref{prop:bpcr} and~\ref{prop:trunc} hold verbatim for every $A$, with the case distinctions evaluated at the $A$-ary root. The plateau, Theorems~\ref{thm:mono}--\ref{thm:near1} and Section~\ref{sec:worst} are stated for $A=2$; the location of the plateau moves with $A$ because $u=\tau e^{-C}$ depends on $C$.
+
+We checked the $A$-ary rule against an independent Blahut--Arimoto solver~\cite{Blahut72,Arimoto72} in $627$ cases ($A=2,3,4$, $N=2,\dots,12$, $p=0.05,0.10,\dots,0.95$): in every case the rule's value lies inside the solver's two-sided bracket, which is always narrower than $10^{-11}$ nats. Table~\ref{tab:dna} lists four-letter capacities. Two features stand out. First, for $A=4$ even a cap of $N=1$ (no repeated letters) retains $\log_2 3\approx1.585$ bits per symbol, so caps cost far less than in the binary case. Second, the loss from capping at $N=3$, a common homopolymer limit in DNA storage, is between $0.6$ and $0.9$ per cent over the range shown.
+
+\begin{table}[ht]\centering\small
+\caption{Capacity in bits per written symbol with Bernoulli extensions, by cap $N$, for binary and four-letter (DNA-like) alphabets. Capped values use Corollary~\ref{cor:bern}; the row ``$\infty$'' is computed by the solver with cap $60$, and by Proposition~\ref{prop:trunc} the omitted lengths are worth less than $3\times10^{-13}$ nats. The last row is the loss from capping at $N=3$, relative to no cap. Numerical, not interval-certified.}\label{tab:dna}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+cap $N$ & $p=0.1$ & $p=0.25$ & $p=0.4$ & $p=0.5$ & $p=0.6$ & $p=0.75$ & $p=0.9$ \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{alphabet size $A=2$}}\\
+1 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.0000 \\
+2 & 0.5177 & 0.4004 & 0.3508 & 0.3471 & 0.3650 & 0.4300 & 0.5481 \\
+3 & 0.6852 & 0.5751 & 0.5515 & 0.5515 & 0.5575 & 0.6090 & 0.7265 \\
+4 & 0.7531 & 0.6404 & 0.6055 & 0.6060 & 0.6214 & 0.6809 & 0.7977 \\
+6 & 0.8008 & 0.6939 & 0.6652 & 0.6657 & 0.6786 & 0.7350 & 0.8461 \\
+$\infty$ & 0.8194 & 0.7185 & 0.6942 & 0.6942 & 0.7051 & 0.7582 & 0.8636 \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{alphabet size $A=4$}}\\
+1 & 1.5850 & 1.5850 & 1.5850 & 1.5850 & 1.5850 & 1.5850 & 1.5850 \\
+2 & 1.7296 & 1.6472 & 1.6416 & 1.6543 & 1.6763 & 1.7290 & 1.8164 \\
+3 & 1.7736 & 1.7133 & 1.7133 & 1.7133 & 1.7236 & 1.7729 & 1.8664 \\
+4 & 1.7838 & 1.7173 & 1.7170 & 1.7181 & 1.7315 & 1.7836 & 1.8786 \\
+6 & 1.7877 & 1.7231 & 1.7231 & 1.7232 & 1.7355 & 1.7875 & 1.8827 \\
+$\infty$ & 1.7880 & 1.7237 & 1.7237 & 1.7237 & 1.7359 & 1.7879 & 1.8830 \\
+loss at $N=3$ (\%) & 0.80 & 0.60 & 0.60 & 0.60 & 0.71 & 0.83 & 0.88 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Practical guidance, scope and limitations}\label{sec:practice}
+\sgoal{Goal: what an engineer can take away, and what this paper does not say.}
+
+\paragraph{What to use.} If extra copies are at least as likely as not ($p\ge1/2$), use every allowed run length with the tilted geometric weights of Corollary~\ref{cor:bern}(i). If they are rare and the cap is odd, odd lengths alone are optimal over the range where $u<1$, and they form a zero-error code. If the cap is even, add one block of consecutive lengths at the top, whose size the scalar test of Corollary~\ref{cor:bern}(iii) determines. Capacity values for any $(p,N)$ follow from one root of a monotone equation.
+
+\paragraph{How much a cap costs.} Each additional allowed length multiplies the remaining loss by roughly $e^{-C}$, between $0.5$ and $0.62$ in the binary case (Propositions~\ref{prop:trunc}--\ref{prop:lead}); for four letters the loss is already small at $N=3$ (Table~\ref{tab:dna}).
+
+\paragraph{Robust design.} If only the mean and maximum of the added amount are known, Section~\ref{sec:worst} gives the guaranteed rate; assuming a geometric law can be optimistic (Theorem~\ref{thm:nongeom}).
+
+\paragraph{What is not claimed.} The model assumes one independent addition per run with a law that does not depend on the run length, no deletions, no merging or loss of runs, and no symbol substitutions. Real homopolymer errors in DNA synthesis and sequencing depend on run length and include under-calls and deletions~\cite{Heckel19}; we make no claim that any storage or sequencing system follows this model, and the capacities here are not predictions for such systems. Capacity is an asymptotic quantity: an optimal run-length law is not a finite-length code, and finite-length performance (error exponents, dispersion) is outside this paper. Results for general (non-geometric) addition laws are limited to the local and certified statements of Section~\ref{sec:worst}; a closed form for the worst law at every mean is not claimed.
+
+\paragraph{How this paper was produced.} The mathematics was developed with substantial AI assistance, merged from three independent drafts, internally checked (line-by-line reading, independent re-derivation of the key steps, independent numerical solvers, and rigorous interval certificates where stated), and has not been peer reviewed. No part is formalised in a proof assistant. The relation to prior work is as stated in Section~\ref{sec:intro}: the unrestricted Bernoulli formula is due to~\cite{MM26} (posed in~\cite{BPCR26}); all statements about the capped problem, the cost of a cap, the shape of the curve and the worst noise are, to our knowledge, not in the cited literature, but we make no priority claim.
+
+\section*{Acknowledgements and provenance}
+This paper merges three independent drafts on the same question into one account and was revised after an internal multi-perspective review. The drafts reached the unrestricted Bernoulli formula independently, but Metya and Mukherjee~\cite{MM26} proved it first, and we credit it to them. We thank Bouette, Pearson, Con and Ribeiro for posing the problem in a form that made these questions precise.
+
+\appendix
+\section*{Reading guide to the appendices}
+Appendix~\ref{app:shape} proves the three statements about the unrestricted binary curve (Section~\ref{sec:shape}). It uses only Theorem~\ref{thm:unres} and Lemma~\ref{lem:cert} and can be read independently of the finite-cap section. Appendix~\ref{app:worst} proves the statements of Section~\ref{sec:worst}. It begins with three general lemmas (optimal inputs, a saddle property and a first-order envelope formula), which are the only tools shared by the four proofs that follow; readers interested in one theorem can read those lemmas and then that proof alone. The longest estimates (Steps~3--4 in the proofs of Theorems~\ref{thm:nongeom} and~\ref{thm:powers}) can be skipped on a first reading. Appendix~\ref{app:repro} lists the scripts behind every number in the paper.
+
+\section{Proofs for the shape of the unrestricted curve}\label{app:shape}
+
+Throughout this appendix $A=2$, $N=\infty$, logarithms are natural and $C=C(p)$ is the unrestricted capacity of Theorem~\ref{thm:unres}. For $p>1/2$ (so $0<\tau<1$) we index outputs from zero, $j=y-1\ge0$, and write
+\[
+\Gamma(c,b,p)=\sum_{j\ge0}\omega_{j+1}(b)=\sum_{j\ge0}\exp\bigl\{-c(j+\pb)-h(p)-b\,s_j\bigr\},\qquad s_j=(-\tau)^j,
+\]
+for the total mass of the measure~\eqref{eq:G} (note $y-p=j+\pb$). We use three facts.
+
+\begin{enumerate}[label=(F\arabic*),leftmargin=2.6em,itemsep=2pt]
+\item\label{F1} \emph{Smoothness.} On the open set $\{c>0,\ b\in\mathbb R,\ 1/2<p<1\}$, every partial derivative of the $j$-th summand of $\Gamma$ is bounded, on compact subsets, by a polynomial in $j$ times $e^{-c_1 j}$ for some $c_1>0$, because $|s_j|\le1$ and each $p$-derivative of $s_j$ is a polynomial in $j$ times a power of $\tau$. Hence $\Gamma$ is $C^\infty$ there and may be differentiated term by term. The same bounds hold uniformly on $\{c\ge c_1,\ |b|\le B,\ 1/2\le p\le 1/2+\varepsilon\}$, so $\Gamma$ and all its derivatives extend continuously to $p=1/2$ from the right.
+\item\label{F2} \emph{The characterising system.} For $1/2<p<1$ and each $c>0$, $b\mapsto\Gamma(c,b,p)$ is strictly convex ($\Gamma_{bb}=\sum_j\tau^{2j}\omega_{j+1}>0$) and coercive (the $j=0$ term blows up as $b\to-\infty$, the $j=1$ term as $b\to+\infty$), and $\min_b\Gamma$ decreases strictly in $c$. By Theorem~\ref{thm:unres}(b), $(c,b)=(C(p),b^*(p))$, with $b^*$ the optimal tilt, is therefore the \emph{unique} solution of
+\begin{equation}\label{eq:sys}
+\Gamma(c,b,p)=1,\qquad \Gamma_b(c,b,p)=-\sum_{j\ge0}s_j\,\omega_{j+1}(b)=0 .
+\end{equation}
+At this solution $Q_y=\omega_y(b^*)$ is the output law of the unique optimal input $P$, which by Theorem~\ref{thm:unres}(b) charges every length, and $b^*>0$.
+\item\label{F3} \emph{The Jacobian.} With $\Gamma_b=0$, the Jacobian of~\eqref{eq:sys} in $(c,b)$ is triangular with determinant $\Gamma_c\Gamma_{bb}$, where $\Gamma_{bb}>0$ and $\Gamma_c=-\sum_j(j+\pb)Q_{j+1}=-(\E Y-p)=-\E_P X<0$. It is nonsingular, so by the implicit function theorem (whose hypotheses, a $C^k$ map with invertible partial Jacobian, hold by~\ref{F1}) $C$ and $b^*$ are $C^\infty$ on $(1/2,1)$.
+\end{enumerate}
+
+We also use $C\le\log2$ for every $p$: since $I(X;Y)\le H(X)$ and $\sup_P\{H(X)-c\,\E X\}=\log\sum_{x\ge1}e^{-cx}$, which vanishes at $c=\log2$, we have $F_\infty(\log2)\le0$, and~\eqref{eq:root} gives $C\le\log 2$. Finally, $h'(p)=\log\tau$ and $\partial_p s_j=-j\,s_j/(p\pb)$, since $-\tau=1-1/p$.
+
+\subsection*{Proof of Theorem~\ref{thm:mono}}
+
+\emph{Idea.} Below the plateau the capacity solves one scalar equation, and its slope has the sign of $C-\log\tau$, which is negative exactly when $u=\tau e^{-C}>1$, that is, for $p<\varphi^{-2}$. Above $1/2$ the derivative of $C$ is given by an envelope formula: only the explicit dependence of the optimal output measure on $p$ counts. We show that this formula is positive by pairing the outputs $2k+1,2k+2$, as in the positivity proof of Theorem~\ref{thm:unres}(b), with a separate short argument for $p$ close to $1$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:mono}]
+\textit{Step 1: $0<p<\varphi^{-2}$.} By Theorem~\ref{thm:unres}(a), $C$ is a root of $\Phi(c,p)=0$, where
+\[
+\Phi(c,p)=\log(e^c-1)-cp+h(p),\qquad \Phi_c=\frac{e^c}{e^c-1}-p>1-p>0,\qquad \Phi_p=\log\tau-c .
+\]
+Since $\Phi\to-\infty$ as $c\downarrow0$ and $\Phi\to+\infty$ as $c\to\infty$, the root $c_g(p)$ is unique for every $0<p<1$, and the implicit function theorem makes $c_g$ a $C^\infty$ function on $(0,1)$ with $c_g'=(c_g-\log\tau)/\Phi_c$. Hence $C'<0$ on $(0,\varphi^{-2})$ if $c_g(p)<\log\tau$ there, i.e.\ $u>1$. As $\Phi$ increases in $c$, this is equivalent to $\Phi(\log\tau,p)>0$. Using $\tau-1=(1-2p)/p$ and $h(p)-p\log\tau=-\log\pb$,
+\[
+\Phi(\log\tau,p)=\log\frac{1-2p}{p}-\log\pb=\log\frac{1-2p}{p\pb},
+\]
+which is positive if and only if $p^2-3p+1>0$, that is $p<(3-\sqrt5)/2=\varphi^{-2}$. So $C$ decreases strictly on $(0,\varphi^{-2})$. At $p=\varphi^{-2}$ we have $\tau=\varphi$ and $\Phi(\log\varphi,\varphi^{-2})=0$, so $c_g(\varphi^{-2})=\log\varphi$.
+
+\textit{Step 2: the plateau.} $C=\log\varphi$ on $[\varphi^{-2},1/2]$ is Theorem~\ref{thm:unres}(a).
+
+\textit{Step 3: an envelope formula for $1/2<p<1$.} Differentiate $\Gamma(C(p),b^*(p),p)=1$, using~\ref{F3} and $\Gamma_b=0$:
+\[
+C'(p)\,\E_PX=\Gamma_p=\sum_{j\ge0}Q_{j+1}\Bigl[C-\log\tau+\frac{b^*}{p\pb}\,j\,s_j\Bigr].
+\]
+Given $X=x$ the index $j=Y-1$ equals $x-1$ with probability $\pb$ and $x$ with probability $p$, so $\E[j\,s_j\mid X=x]=s_{x-1}\bigl(\pb(x-1)-p\tau x\bigr)=-\pb\,s_{x-1}$. With
+\[
+\alpha=C-\log\tau>0,\qquad \theta=b^*/p>0,
+\]
+this gives
+\begin{equation}\label{eq:env}
+C'(p)\,\E_PX=\alpha-\theta\,\E_P\bigl[(-\tau)^{X-1}\bigr].
+\end{equation}
+It remains to show that the right side is positive.
+
+\textit{Step 4: the case $\alpha\le1/p$.} For $k\ge0$ put $w_k=e^{-C(2k+1)}$ and $t_k=\theta\tau^{2k}-\alpha$. Using $b^*\tau^{2k}=p\,\theta\tau^{2k}$, $b^*\tau^{2k+1}=\pb\,\theta\tau^{2k}$ (as $p\tau=\pb$) and $-h(p)=\log\pb-p\log\tau=\log p+\pb\log\tau$, a direct substitution in~\eqref{eq:G} gives
+\[
+Q_{2k+1}=\pb\,w_k\,e^{-p t_k},\qquad Q_{2k+2}=p\,w_k\,e^{\pb t_k}.
+\]
+Let $g(t)=e^{\pb t}-e^{-pt}$, which has the sign of $t$, and $k(t)=\pb e^{-pt}+p\,e^{\pb t}$, so that $Q_{2k+1}+Q_{2k+2}=w_kk(t_k)$. The second equation of~\eqref{eq:sys}, grouped in pairs, reads $\sum_k\tau^{2k}(Q_{2k+1}-\tau Q_{2k+2})=-\pb\sum_k\tau^{2k}w_kg(t_k)=0$; multiplying by $\theta$ and using $\theta\tau^{2k}=\alpha+t_k$,
+\[
+\sum_k w_k(\alpha+t_k)\,g(t_k)=0 .
+\]
+For every real $t$,
+\[
+\Bigl(1+\frac t\alpha\Bigr)g(t)-t\,k(t)=e^{-pt}\bigl(e^t-1-t\bigr)+\Bigl(\frac1\alpha-p\Bigr)t\,g(t)\ \ge\ 0
+\]
+when $\alpha\le1/p$, because $e^t\ge1+t$ and $t\,g(t)\ge0$. Multiplying by $w_k>0$, summing (all series converge geometrically) and using the previous display gives $\sum_kw_kt_kk(t_k)\le0$, that is,
+\[
+\theta\sum_k\tau^{2k}\bigl(Q_{2k+1}+Q_{2k+2}\bigr)\le\alpha\sum_jQ_{j+1}=\alpha,
+\qquad\text{i.e.}\qquad \theta\,\E\bigl[\tau^{2\lfloor j/2\rfloor}\bigr]\le\alpha .
+\]
+Condition on $X$. If $X$ is odd then $j\in\{X-1,X\}$ and $\tau^{2\lfloor j/2\rfloor}=(-\tau)^{X-1}$. If $X$ is even then $\tau^{2\lfloor j/2\rfloor}>0>(-\tau)^{X-1}$. Since $P$ charges the even lengths, $\E_P[(-\tau)^{X-1}]<\E[\tau^{2\lfloor j/2\rfloor}]$, and with $\theta>0$ the right side of~\eqref{eq:env} is strictly positive.
+
+\textit{Step 5: the case $\alpha>1/p$.} Then $p>2/3$: otherwise $\tau\ge1/2$ and $\alpha\le\log2+\log2<3/2\le1/p$. Write $x_1=P_1$, $x_2=P_2$ and $\rho=\tau x_2/x_1$. The first two output equations are $Q_1=\pb x_1$ and $Q_2=px_1+\pb x_2$. Their ratio, together with $Q_2/Q_1=e^{-C+b^*(1+\tau)}=e^{-C+\theta}$, gives $\theta-\alpha=\log(1+\rho)$; inserting this into $Q_1=\exp\{-C\pb-h(p)-b^*\}=\pb x_1$ gives
+\[
+e^{-C}=x_1(1+\rho)^p\le x_1(1+p\rho)=x_1+\pb x_2\le \pb+p\,x_1 ,
+\]
+by Bernoulli's inequality and $x_2\le1-x_1$. Since $C\le\log2$, $e^{-C}\ge1/2$, hence $x_1\ge1-1/(2p)>1/4$, and $\theta>\alpha>1/p$ gives $\theta x_1>1/(4p)\ge\pb$. Bounding $(-\tau)^{x-1}\le1$ for $x\ge3$, $\E_P[(-\tau)^{X-1}]\le1-(1+\tau)x_2$. In~\eqref{eq:env}, with $\log(1+\rho)\le\rho$ and $1+\tau=1/p$,
+\[
+C'\,\E_PX\ \ge\ \theta(1+\tau)x_2-(\theta-\alpha)\ \ge\ \frac{x_2}{p}\Bigl(\theta-\frac{\pb}{x_1}\Bigr)>0,
+\]
+since $x_2>0$.
+
+\textit{Step 6: continuity.} $C$ is continuous on $(0,\varphi^{-2})$, on the plateau and on $(1/2,1)$. At $\varphi^{-2}$ continuity follows from $c_g(\varphi^{-2})=\log\varphi$ and the continuity of $c_g$. At $1/2$ it follows from the proof of Theorem~\ref{thm:curv} below, and at $p=1$ from Theorem~\ref{thm:near1}, with $C(1)=\log2$ from Theorem~\ref{thm:unres}(c). At $p=0$: $\Phi(\log2,p)=h(p)-p\log2\to0$ and $\Phi_c\ge1-p$, so $|c_g(p)-\log2|\le|h(p)-p\log2|/(1-p)\to0$, i.e.\ $C(p)\to\log2=C(0)$. Strict monotonicity on the open intervals and continuity give strict monotonicity on the closed intervals $[0,\varphi^{-2}]$ and $[1/2,1]$.
+\end{proof}
+
+\subsection*{Proof of Theorem~\ref{thm:curv}}
+
+\emph{Idea.} At $p=1/2$ the system~\eqref{eq:sys} has an explicit solution, and the optimal output is a geometric number of complete pairs plus a fair coin. The system is smooth only from the right, because for $p<1/2$ the tilt $b(-\tau)^{j}$ is unbounded. After a smooth extension to the left, the implicit function theorem gives a second-order expansion whose coefficients are moments of this explicit output law.
+
+\begin{proof}[Proof of Theorem~\ref{thm:curv}]
+\textit{Base point.} At $p=1/2$, $\tau=1$ and $\Gamma(c,b,\tfrac12)=\tfrac12e^{-c/2}\bigl(e^{-b}+e^{-c}e^{b}\bigr)/(1-e^{-2c})$, which is minimised at $b=c/2$ with value $e^{-c}/(1-e^{-2c})$. This equals one when $e^{-c}=\varphi^{-1}$, so~\eqref{eq:sys} holds at $(c,b,p)=(a,a/2,1/2)$ with $a=\log\varphi$. There $Q_{2k+1}=Q_{2k+2}=\tfrac12\varphi^{-1-2k}$, so $j=2K+D$ with $K$ and $D$ independent, $D$ uniform on $\{0,1\}$ and $\Pr(K=k)=\varphi^{-1}\varphi^{-2k}$. Hence $\E K=\varphi^{-1}$, $\Var K=1$ and $m:=\E j=2\varphi^{-1}+\tfrac12=\sqrt5-\tfrac12$. Write $S=(-1)^j=(-1)^D$; then $\E S=0$, $\E(jS)=-\tfrac12$ and $\E(j^2S)=-(2\E K+\tfrac12)=-m$.
+
+\textit{Extension and uniqueness.} By~\ref{F1}, $\Gamma$ is $C^\infty$ on $\{1/2\le p<1/2+\varepsilon\}$ near $(a,a/2)$, with derivatives continuous up to $p=1/2$. Extend it to $p<1/2$ by the reflection $\tilde\Gamma(c,b,p)=\sum_{i=1}^5\lambda_i\Gamma(c,b,\tfrac12+i(\tfrac12-p))$, where $\sum_i\lambda_i(-i)^k=1$ for $k=0,\dots,4$ (a Vandermonde system). Then $\tilde\Gamma$ is $C^4$ near the base point, its derivatives of order at most four at $p=1/2$ are the one-sided derivatives of $\Gamma$, and the map $(\tilde\Gamma-1,\tilde\Gamma_b)$ is $C^3$. The Jacobian of~\eqref{eq:sys} in $(c,b)$ there is nonsingular (computed below), so the implicit function theorem gives a $C^3$ solution $(\tilde c(p),\tilde b(p))$ on $(1/2-\varepsilon',1/2+\varepsilon')$. For $p>1/2$ it solves~\eqref{eq:sys} for $\Gamma$, so by the uniqueness in~\ref{F2} it equals $(C(p),b^*(p))$. Hence $C(\tfrac12+\delta)=\tilde c(\tfrac12)+\tilde c'(\tfrac12)\delta+\tfrac12\tilde c''(\tfrac12)\delta^2+O(\delta^3)$ with $\tilde c(\frac12)=a$.
+
+\textit{Derivatives at the base point.} Write $\psi_j=-c(j+\pb)-h(p)-bs_j$. At the base point $h'=0$, $h''=-4$, $\partial_ps_j=-4jS$ and $\partial_p^2s_j=16j^2S$ (the second term in $\partial_p^2 s_j$ carries the factor $1-2p$). Thus $\partial_p\psi_j=a+2a\,jS$, $\partial_b\psi_j=-S$, $\partial_p\partial_b\psi_j=4jS$ and $\partial_p^2\psi_j=4-8a\,j^2S$. Taking expectations under $Q$,
+\[
+\Gamma_c=-(m+\tfrac12)=-\sqrt5,\quad \Gamma_b=\Gamma_p=0,\quad \Gamma_{bb}=1,\quad
+\Gamma_{pb}=\E\bigl[-(a+2ajS)S+4jS\bigr]=-2-2am,
+\]
+\[
+\Gamma_{pp}=\E\bigl[(a+2ajS)^2+4-8aj^2S\bigr]=4+8am+a^2(4\E j^2-1).
+\]
+In particular the Jacobian $\Gamma_c\Gamma_{bb}=-\sqrt5$ is nonzero.
+
+\textit{Second-order expansion.} Differentiating $\Gamma=1$ once gives $\Gamma_c\tilde c'=-\Gamma_p=0$, so $\tilde c'(\frac12)=0$; differentiating $\Gamma_b=0$ once gives $\tilde b'=-\Gamma_{pb}/\Gamma_{bb}$. Differentiating $\Gamma=1$ twice and using $\tilde c'=0$, $\Gamma_b=0$,
+\[
+\Gamma_c\tilde c''+\Gamma_{bb}\tilde b'^2+2\Gamma_{pb}\tilde b'+\Gamma_{pp}=0,
+\qquad\text{so}\qquad
+\sqrt5\,\tilde c''=\Gamma_{pp}-\Gamma_{pb}^2/\Gamma_{bb}.
+\]
+Now $\Gamma_{pp}-\Gamma_{pb}^2=a^2(4\E j^2-1)-4a^2m^2=a^2(4\Var j-1)=a^2(4(4\Var K+\tfrac14)-1)=16a^2$. Hence $\tilde c''(\tfrac12)=16a^2/\sqrt5$ and $C(\tfrac12+\delta)=a+(8a^2/\sqrt5)\delta^2+O(\delta^3)$. Numerically $8a^2/\sqrt5=0.8284715\ldots$ nats, and dividing by $\log2$ gives $1.1952317\ldots$ bits.
+
+\textit{Regularity at $1/2$.} On the left $C$ is constant. On the right $C'(\tfrac12+\delta)=\tilde c'(\tfrac12+\delta)\to0$, so $C$ is $C^1$ at $1/2$ with $C'(\tfrac12)=0$. But $C'(p)/(p-\tfrac12)$ tends to $0$ from the left and to $16a^2/\sqrt5$ from the right, so $C'$ is not differentiable at $1/2$.
+\end{proof}
+
+\begin{remark}
+The same coefficient follows from Corollary~\ref{cor:minsurface} at $L=2$, where the mean constraint fixes the law. There $c_0=a$, $b_0=\varphi^{-2}$, $V=1$, $\bar\ell=1+2\varphi^{-1}=\sqrt5$, $\sigma_Z^2=1/4$ and $e=\delta$, so $Vc_0^2L^2/(2\bar\ell\sigma_Z^2)=8a^2/\sqrt5$.
+\end{remark}
+
+\subsection*{Proof of Theorem~\ref{thm:near1}}
+
+\emph{Idea.} As $q=1-p\to0$ the optimal tilt $b^*$ diverges like $\log(1/q)$, so the system~\eqref{eq:sys} is singular in its original variables. After the substitution $e^{-b}=qv$ the system becomes analytic in $q$ and in $W=q\log(2/q)$, if these are treated as independent small variables. The expansion then follows by matching Taylor coefficients.
+
+\begin{proof}[Proof of Theorem~\ref{thm:near1}]
+In this proof $W$ denotes the scalar $q\log(2/q)$ of the theorem, not a row law. Let $p=1-q$ with $0<q<1/2$, so $\tau=q/(1-q)$, and set $\ell=\log2$. Write $e^{-b}=qv$ with $v>0$, so that $w:=qb=W-q\log(2v)$ and $b\,\tau^j=w\,q^{j-1}(1-q)^{-j}$. Since $h(q)=W-\ell q-(1-q)\log(1-q)$, multiplying $\Gamma$ by $e^{cq+h}$ shows that~\eqref{eq:sys} is equivalent to
+\begin{align*}
+\mathcal S(c,v,q,W)&:=qv+\sum_{j\ge1}\exp\Bigl[-cj-(-1)^j\frac{w\,q^{j-1}}{(1-q)^j}\Bigr]=\exp\bigl[cq+W-\ell q-(1-q)\log(1-q)\bigr],\\
+\mathcal R(c,v,q,W)&:=\frac{\partial_v\mathcal S}{q}=1+\frac1v\sum_{j\ge1}(-1)^j\frac{q^{j-1}}{(1-q)^j}\exp\Bigl[-cj-(-1)^j\frac{w\,q^{j-1}}{(1-q)^j}\Bigr]=0,
+\end{align*}
+where $w=W-q\log(2v)$; the second equation is $\Gamma_b=0$, because $\partial_v=-v^{-1}\partial_b$ and $\partial_v w=-q/v$.
+
+\textit{Analyticity.} Regard $q,W,c,v$ as independent complex variables near $(0,0,\ell,\tfrac12)$. For $|q|\le\rho$ small the exponents $w\,q^{j-1}(1-q)^{-j}$ are bounded uniformly in $j$, and $|e^{-cj}|\le e^{-(\ell-\varepsilon)j}$, so both series converge uniformly and define analytic functions. At $q=W=0$ only the $j=1$ factor $q^{j-1}$ survives in $\mathcal R$, and the residuals are $1/(e^c-1)-1$ and $1-e^{-c}/v$; both vanish at $(c,v)=(\ell,\tfrac12)$. The Jacobian in $(c,v)$ there is $\begin{psmallmatrix}-2&0\\1&2\end{psmallmatrix}$ (the entry $\partial_v\mathcal S=q\mathcal R$ vanishes at $q=0$), with determinant $-4$. The analytic implicit function theorem gives analytic $c(q,W)$, $v(q,W)$ near the origin, real for real arguments. For small real $q>0$ and $W=q\log(2/q)$ they solve~\eqref{eq:sys} with real $b=-\log(qv)$, so by the uniqueness in~\ref{F2}, $c(q,q\log(2/q))=C(1-q)$.
+
+\textit{Matching.} Put $d=c-\ell$ and $v=\tfrac12+\nu$; both $d$ and $\nu$ are $O(|q|+|W|)$. Below, $O_3$ denotes terms of total degree at least three in $(q,W)$. Since $e^{-c}=\tfrac12e^{-d}$, $w=W-2q\nu+O_3$, and only $j=1,2$ contribute below third order,
+\[
+\mathcal S=\frac{1}{2e^d-1}+\frac q2+q\nu+\frac{e^{-d}}{2}\Bigl(w+qw+\frac{w^2}2\Bigr)-\frac{qw}{4}+O_3
+=1-2d+3d^2+\frac{q+W}2+\frac{qW+W^2}4-\frac{dW}2+O_3 ;
+\]
+the term $q\nu$ cancels against $-\tfrac12\cdot2q\nu$ from $w$, so $\nu$ does not enter at this order. On the other side, $-(1-q)\log(1-q)=q-q^2/2+O(q^3)$, and
+\[
+\exp\bigl[dq+W+q-\tfrac12q^2+O(q^3)\bigr]=1+q+W+dq+qW+\tfrac12W^2+O_3 .
+\]
+Equating the two expansions,
+\[
+-2d+3d^2-\tfrac12dW-dq=\tfrac12(q+W)+\tfrac34qW+\tfrac14W^2+O_3 .
+\]
+Write $d=d_1+d_2+O_3$ with $d_1$ linear and $d_2$ quadratic. The linear part gives $d_1=-(q+W)/4$. The quadratic part gives
+\[
+-2d_2=\tfrac34qW+\tfrac14W^2-\tfrac3{16}(q+W)^2-\tfrac18(q+W)(W+2q)=-\tfrac1{16}\bigl(W^2+7q^2\bigr),
+\]
+so $d_2=(W^2+7q^2)/32$; the $qW$ terms cancel. Finally $0<q\le W$ for $q\le2/e$, so $O_3=O(W^3)$ along $W=q\log(2/q)$, which proves the expansion. It also gives $C(1-q)\to\log2=C(1)$, the continuity at $p=1$ used in Theorem~\ref{thm:mono}.
+\end{proof}
+\section{Proofs for the worst addition law}\label{app:worst}
+\sgoal{Goal: complete proofs of Theorems~\ref{thm:surface}, \ref{thm:nongeom}, \ref{thm:powers}, \ref{thm:boundedmin} and Corollary~\ref{cor:minsurface}.}
+
+\paragraph{Conventions.} Throughout $A=2$ (so $\kappa=0$) and $N=\infty$ unless a cap is named. As in Section~\ref{sec:geomnoise}, inputs are zero based: an input law is a probability vector $x=(x_i)_{i\ge0}$ on the allowed indices, index $i$ has cost $i+1$, and $\ell(x)=\sum_i(i+1)x_i$. For a law $\pi$ on $\{0,\dots,m\}$, $W_i$ is the law of $i+Z$, $\omega=x*\pi$ is the output ($\omega_j=\sum_a x_{j-a}\pi_a$), $I_\pi(x)$ is the mutual information, and $C(\pi)$, $C_N(\pi)$ are the capacities. For positive $\pi$ we use the gradient of Section~\ref{sec:worst},
+\begin{equation}\label{eq:gB}
+g_j(x,\pi)=\log\pi_j-\sum_{i}x_i\log\omega_{i+j},\qquad 0\le j\le m .
+\end{equation}
+Expanding $H(Y)=-\sum_{i,j}x_i\pi_j\log\omega_{i+j}$ gives $I_\pi(x)=H(Y)-H(Z)=\pi^\top g(x,\pi)$. If $\pi'$ is any law on $\{0,\dots,m\}$ with output $\omega'=x*\pi'$, direct expansion gives
+\begin{equation}\label{eq:tangentB}
+I_{\pi'}(x)-\pi'^\top g(x,\pi)=\D(\pi'\|\pi)-\D(\omega'\|\omega)\ \ge 0,
+\end{equation}
+the inequality being data processing for $(X,Z)\mapsto X+Z$ with the same law of $X$ on both sides. For $\theta>0$ let $\mathcal X_\theta$ be the set of input laws with $x_i\le e^{-\theta(i+1)}$ for all $i$; on $\mathcal X_\theta$ we use pointwise convergence, under which limits are again laws in $\mathcal X_\theta$.
+
+\begin{lemma}[Optimal inputs]\label{lem:optinput}
+Let $\pi$ be any law on $\{0,\dots,m\}$ and $N\in\{2,3,\dots\}\cup\{\infty\}$.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item An optimal input (one with $I_\pi(x)/\ell(x)=C_N(\pi)$) exists and is unique.
+\item It satisfies $\D(W_i\|\omega)\le C_N(\pi)(i+1)$ for every allowed $i$, with equality when $x_i>0$; hence $x_i\le e^{-C_N(\pi)(i+1)}$.
+\item $C(\pi)\ge c_0$, and $\pi\mapsto C_N(\pi)$ is continuous on the simplex.
+\item If $\pi^{(n)}\to\pi$, the optimal inputs converge pointwise and in the norm $\sum_i(1+i)|x_i|$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\emph{(b) given existence.} Let $x$ be optimal, $c=C_N(\pi)$, $i$ allowed and $x^\tau=(1-\tau)x+\tau\one_i$ with output $\omega^\tau$. The identity $H(\omega^\tau)=(1-\tau)H(\omega)+\tau H(W_i)+(1-\tau)\D(\omega\|\omega^\tau)+\tau\D(W_i\|\omega^\tau)$, valid because $\omega^\tau=(1-\tau)\omega+\tau W_i$, together with $H(W_i)=H(\pi)$ gives $I_\pi(x^\tau)\ge(1-\tau)I_\pi(x)+\tau\D(W_i\|\omega^\tau)$. Since $x^\tau$ has rate at most $c$ and $I_\pi(x)=c\,\ell(x)$,
+\[
+0\ge I_\pi(x^\tau)-c\,\ell(x^\tau)\ge\tau\bigl[\D(W_i\|\omega^\tau)-c(i+1)\bigr].
+\]
+The divergence is a finite sum over $a$, so letting $\tau\downarrow0$ gives $\D(W_i\|\omega)\le c(i+1)$. As $\sum_ix_i[\D(W_i\|\omega)-c(i+1)]=I_\pi(x)-c\,\ell(x)=0$, equality holds where $x_i>0$. There $\omega_{i+a}\ge x_i\pi_a$ gives $c(i+1)=\D(W_i\|\omega)\le\log(1/x_i)$.
+
+\emph{Uniqueness.} If $x\ne x'$ are optimal, both give $I_\pi-c\,\ell=0=F_N(c)$ (by~\eqref{eq:root}). Their outputs differ (convolution is injective), so strict concavity of $H$ makes $I_\pi-c\,\ell$ positive at the midpoint, which is impossible.
+
+\emph{Continuity on $\mathcal X_\theta$.} For fixed $\theta$, $(x,\pi)\mapsto(\ell(x),I_\pi(x))$ is continuous on $\mathcal X_\theta\times\{\text{laws}\}$: $\ell$ by dominated convergence, and $I_\pi(x)=H(x*\pi)-H(\pi)$ because $\omega_y\le Le^{-\theta(y-m+1)}$ and $-t\log t\le\sqrt t$ dominate the output entropy.
+
+\emph{Existence, (c), (d).} For finite $N$ the input simplex is compact and the rate is continuous in $(x,\pi)$, so optima exist and $C_N$ is continuous. The lattice input $x_{kL}=e^{-c_0(1+kL)}$ has disjoint output intervals, so $C\ge c_0$. Proposition~\ref{prop:trunc} gives $0\le C-C_N\le-\log(1-e^{-c_0N})$ uniformly in $\pi$, so $C$ is a uniform limit of continuous functions and $C_N\ge c_0/2$ for $N\ge N_0(L)$. By (b) the capped optima lie in $\mathcal X_{c_0/2}$ for $N\ge N_0$; a pointwise subsequential limit is a law whose rate is $\lim C_N=C$, so it is optimal, and it inherits $x_i\le e^{-C(i+1)}$. For (d) with $N=\infty$, the optimal inputs of $\pi^{(n)}$ lie in $\mathcal X_{c_0}$ by (b) and (c) (for finite $N$ the simplex is compact), every subsequential limit has rate $\lim C_N(\pi^{(n)})=C_N(\pi)$ and is therefore the unique optimum, and the envelope upgrades pointwise convergence to the weighted norm.
+\end{proof}
+
+\begin{lemma}[Saddle property]\label{lem:saddle}
+Let $\mathcal P$ be a convex closed set of laws on $\{0,\dots,m\}$, let $\pi^*$ minimise $C_N$ over $\mathcal P$ and let $x^*$ be its optimal input. Then $I_{\pi'}(x^*)\ge I_{\pi^*}(x^*)$ for every $\pi'\in\mathcal P$, so $\min_{\mathcal P}C_N=\max_x\min_{\pi'\in\mathcal P}I_{\pi'}(x)/\ell(x)$, attained at $x^*$.
+\end{lemma}
+\begin{proof}
+Let $\pi_t=(1-t)\pi^*+t\pi'$ with optimal input $x_t$. Then $I_{\pi_t}(x_t)/\ell(x_t)=C_N(\pi_t)\ge C_N(\pi^*)\ge I_{\pi^*}(x_t)/\ell(x_t)$. Mutual information is convex in the channel at a fixed input, so $(1-t)I_{\pi^*}(x_t)+tI_{\pi'}(x_t)\ge I_{\pi_t}(x_t)\ge I_{\pi^*}(x_t)$, i.e.\ $I_{\pi'}(x_t)\ge I_{\pi^*}(x_t)$. Let $t\downarrow0$ using Lemma~\ref{lem:optinput}(d) and continuity on $\mathcal X_{\theta}$. The last statement follows because $\min_{\pi'}I_{\pi'}(x)/\ell(x)\le I_{\pi^*}(x)/\ell(x)\le C_N(\pi^*)$ for every $x$.
+\end{proof}
+
+\subsection{The quadratic law near uniform noise}
+Let $\rho=e^{-c_0}$ and $\rho_k=\rho^{1+kL}=(1-b_0)b_0^k$. The lattice input puts mass $\rho_k$ at $kL$; under it the block index $k$ has mean $\bar k$ and variance $V$, and the mean cost is $\bar\ell$. Its output at noise $\pi$ is $\omega^0_{kL+a}=\rho_k\pi_a$. For $\pi$ positive and $0\le s<L$ write $\pi^{(s)}_a=\pi_{(a+s)\bmod L}$, and for a price $c$ put
+\begin{equation}\label{eq:rowexcess}
+\Delta_s(c)=c\,L\,\Theta_s+\D(\pi\|\pi^{(s)})\quad(1\le s<L),\qquad \Delta_0(c)=0 .
+\end{equation}
+The matrix $\Sigma$ is positive definite: if $\mathcal U=\sum_s\mathbf q_se_s$ vanishes identically then $\mathcal U(a)-\mathcal U(a+1)=\mathbf q_{a+1}$ gives $\mathbf q=0$, and $\mathbf q^\top\Sigma\mathbf q=\E_\nu\,\mathcal U^2$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:surface}]
+\emph{Idea.} The lattice input is optimal at uniform noise, and only rows $kL+s$ with $s\ne0$ can gain. Sending mass $\mathbf q_s$ to these rows, with a profile in the block index chosen so that the output changes by $(k-\bar k)\mathcal U(a)/V$, earns $c_0L\Theta^\top\mathbf q$ to first order and pays $\mathbf q^\top\Sigma\mathbf q/(2V)$ in output divergence; a matching certificate $\omega$ with the same tilt gives the upper bound. All constants below depend only on $L$, and $\eta$ is small.
+
+\emph{The row excess.} For $i=kL+s$ with $0\le s<L$, row $i$ meets block $k$ in cells $kL+a'$, $a'\ge s$, and block $k+1$ in cells $(k+1)L+a'$, $a'<s$. Since $-\log\rho_{k+1}=-\log\rho_k+c_0L$, a direct computation gives
+\begin{equation}\label{eq:rowB}
+\D(W_{kL+s}\|\omega^0)-c_0(kL+s+1)=\Delta_s(c_0)\qquad(k\ge0),
+\end{equation}
+the term $c_0L\Theta_s$ counting the mass that crosses into the next block. As $\pi_a\ge1/L-\eta$, $\D(\pi\|\pi^{(s)})\le\sum_a(\pi_a-\pi^{(s)}_a)^2/\pi^{(s)}_a=O(\eta^2)$, and $\Theta=O(\eta)$.
+
+\emph{The quadratic problem.} Let $\mathbf q\ge0$ be a maximiser in the theorem and $P_2$ the maximum. Since $\Sigma$ is positive definite, $|\mathbf q|=O(|\Theta|)=O(\eta)$. The Kuhn--Tucker conditions read $\Sigma\mathbf q/V\ge c_0L\Theta$ componentwise, with equality where $\mathbf q_s>0$; hence $\mathbf q^\top\Sigma\mathbf q/V=c_0L\,\Theta^\top\mathbf q$ and $P_2=\mathbf q^\top\Sigma\mathbf q/(2V)=O(\eta^2)$. Put $\mathcal U(a)=\sum_s\mathbf q_se_s(a)$, so $\E_\nu\mathcal U=0$ and $\E_\nu\mathcal U^2=\mathbf q^\top\Sigma\mathbf q$.
+
+\emph{Lower bound.} Choose $K_\eta\asymp\log(1/\eta)$ with $b_0^{K_\eta}\le\eta^4$, and put $\psi_k=(k+1)(1-b_0)\rho_k$ for $0\le k\le K_\eta$, $\psi_k=0$ otherwise; then $\sum_k\psi_k=1-O(\eta^3)$ and
+\begin{equation}\label{eq:psiid}
+\frac{\psi_{k-1}-\psi_k}{\rho_k}=\frac{k-\bar k}{V}\qquad(0\le k\le K_\eta).
+\end{equation}
+Add mass $\mathbf q_s\psi_k$ at $kL+s$ for $1\le s<L$, and remove $\psi^-_k=\sum_s\mathbf q_s\{(1-s/L)\psi_k+(s/L)\psi_{k-1}\}$ from $kL$ ($0\le k\le K_\eta+1$). Total mass is unchanged, and $\psi_k^-/\rho_k=O(\eta(1+k))=O(\eta\log(1/\eta))$, so the result $x$ is a law for small $\eta$, with $\ell(x)=\bar\ell+O(\eta)$. Under uniform noise the output of block $k$, cell $a$, changes by $L^{-1}(\psi_{k-1}-\psi_k)\mathcal U(a)$, because $\one\{a\ge s\}-(1-s/L)=-e_s(a)$. Replacing $\nu$ by $\pi$ changes the incoming masses by a relative $O(\eta)$, so by~\eqref{eq:psiid} the output $Q$ of $x$ satisfies $Q_{kL+a}=\omega^0_{kL+a}(1+t_{ka})$ with
+\[
+t_{ka}=\frac{(k-\bar k)\,\mathcal U(a)}V+O\bigl(\eta^2(1+k)\bigr)\quad(k\le K_\eta),\qquad t_{K_\eta+1,a}=O(\eta K_\eta),\qquad t_{ka}=0\ \ (k>K_\eta+1).
+\]
+Apply~\eqref{eq:certid} with $\omega=\omega^0$ ($\Omega=1$). By~\eqref{eq:rowB} the rows $kL$ contribute nothing and the rows $kL+s$ contribute $\Delta_s(c_0)\mathbf q_s\sum_k\psi_k$, so
+\[
+I_\pi(x)-c_0\ell(x)=\sum_s\mathbf q_s\Delta_s(c_0)\,(1-O(\eta^3))-\D(Q\|\omega^0)=c_0L\Theta^\top\mathbf q-\D(Q\|\omega^0)+O(\eta^3).
+\]
+With $(1+t)\log(1+t)=t+t^2/2+O(|t|^3)$, $\sum\omega^0t=0$, $\sum_k\rho_k(k-\bar k)^2=V+O(\eta^4)$ and $\E_\pi\mathcal U^2=\E_\nu\mathcal U^2+O(\eta^3)$, we get $\D(Q\|\omega^0)=\mathbf q^\top\Sigma\mathbf q/(2V)+O(\eta^3)$. Hence $I_\pi(x)-c_0\ell(x)=P_2+O(\eta^3)$ and $C(\pi)\ge I_\pi(x)/\ell(x)=c_0+P_2/\bar\ell+O(\eta^3)$.
+
+\emph{Upper bound.} Let $c=c_0+P_2/\bar\ell$, $\tilde{\mathbf q}=\mathbf q+\Gamma_1\eta^2(1+K_\eta)\one$ and $\tilde{\mathcal U}=\sum_s\tilde{\mathbf q}_se_s$, with constants $\Gamma_1,\Gamma_2$ fixed below, and define
+\[
+\omega_{kL+a}=e^{-c(1+kL)}\pi_ae^{t_{ka}},\qquad t_{ka}=\begin{cases}(k-\bar k)\bigl(\tilde{\mathcal U}(a)-\E_\pi\tilde{\mathcal U}\bigr)/V,&k\le K_\eta,\\ \Gamma_2\,\eta(1+K_\eta),&k>K_\eta.\end{cases}
+\]
+As in~\eqref{eq:rowB}, $\D(W_i\|\omega)-c(i+1)=\Delta_s(c)-\overline t_i$, where $\overline t_i$ is the $W_i$-average of $t$ over the cells of row $i=kL+s$. Row $kL$ with $k\le K_\eta$ covers block $k$ exactly, so $\overline t_i=0=\Delta_0$. For $s\ge1$ and $k<K_\eta$,
+\[
+V\,\overline t_i=(k-\bar k)\sum_{a'}\bigl(\pi^{(-s)}_{a'}-\pi_{a'}\bigr)\tilde{\mathcal U}(a')+\sum_{a'<s}\pi_{a'+L-s}\bigl(\tilde{\mathcal U}(a')-\E_\pi\tilde{\mathcal U}\bigr),
+\]
+where $\pi^{(-s)}_{a'}=\pi_{(a'-s)\bmod L}$. At $\pi=\nu$ the first sum vanishes and the second equals $\E_\nu[e_s\tilde{\mathcal U}]=(\Sigma\tilde{\mathbf q})_s$; for general $\pi$ both change by at most $\Gamma_3\eta|\tilde{\mathbf q}|(1+K_\eta)$ with $\Gamma_3=\Gamma_3(L)$. Now $(\Sigma\one)_s=s(L-s)/(2L)>0$, $(\Sigma\mathbf q)_s/V\ge c_0L\Theta_s$ and $\Delta_s(c)-c_0L\Theta_s=O(\eta^2)$, while $|\mathbf q|\le\Gamma_4\eta$ and hence, for each fixed $\Gamma_1$, $|\tilde{\mathbf q}|\le2\Gamma_4\eta$ once $\eta$ is small. So
+\[
+V\bigl(\overline t_i-\Delta_s(c)\bigr)\ \ge\ \Gamma_1\eta^2(1+K_\eta)\frac{s(L-s)}{2L}-2\Gamma_3\Gamma_4\eta^2(1+K_\eta)-O(\eta^2),
+\]
+and choosing $\Gamma_1$ large (depending only on $L$) gives $\overline t_i\ge\Delta_s(c)$. For $k=K_\eta$ the row reaches block $K_\eta+1$; choosing $\Gamma_2$ so large that the constant there exceeds the value $(K_\eta+1-\bar k)(\tilde{\mathcal U}-\E_\pi\tilde{\mathcal U})/V=O(\eta K_\eta)$ the formula would give reduces this row to the previous case. Rows with $k>K_\eta$ see the constant $\Gamma_2\eta(1+K_\eta)\ge\Delta_s(c)=O(\eta)$. So every row satisfies $\D(W_i\|\omega)\le c(i+1)$.
+
+For the mass, the linear part of $t$ has zero $\pi$-mean in each block $k\le K_\eta$, so $\sum_a\pi_ae^{t_{ka}}=1+(k-\bar k)^2\operatorname{Var}_\pi(\tilde{\mathcal U})/(2V^2)+O(\eta^3(1+k)^3)$ with $\operatorname{Var}_\pi\tilde{\mathcal U}=\mathbf q^\top\Sigma\mathbf q+o(\eta^2)$. Also $e^{-c(1+kL)}=\rho_k\{1-(c-c_0)(1+kL)+O(\eta^4k^2)\}$ and the blocks $k>K_\eta$ carry $O(\eta^3)$. Summing,
+\[
+\sum_j\omega_j=1-(c-c_0)\bar\ell+\frac{\mathbf q^\top\Sigma\mathbf q}{2V}+o(\eta^2)=1-P_2+P_2+o(\eta^2).
+\]
+Lemma~\ref{lem:cert} gives $F_\infty(c)\le\log\sum_j\omega_j=o(\eta^2)$. Since $F_\infty$ decreases at least at unit rate, $F_\infty(c+o(\eta^2))\le0$, so $C(\pi)\le c+o(\eta^2)$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:minsurface}]
+\emph{Idea.} On the hyperplane of mean $\bar a+\upsilon$ the best constant vector $\mathbf q$ already gives the stated gain, and it is optimal exactly in the direction $\Theta\propto\Sigma\one$; a compactness argument shows that near-minimisers are near uniform, so Theorem~\ref{thm:surface} applies to them.
+
+Write $\Theta(w)_s=\sum_{a\ge L-s}w_a$ for a signed vector $w$, so $\Theta(\pi)=\Theta(\pi-\nu)$; $w\mapsto\Theta(w)$ is injective on $\{\sum_aw_a=0\}$ (successive differences recover $w_{L-1},\dots,w_1$). Summing over $s$, $\sum_s\Theta_s=\E_\pi Z-\bar a=\upsilon$. Also $(\Sigma\one)_s=s(L-s)/(2L)$ and $\one^\top\Sigma\one=\sigma_Z^2$. For $\Theta$ with $\one^\top\Theta=\upsilon>0$ and $t\ge0$, the vector $\mathbf q=t\one$ gives $c_0Lt\upsilon-t^2\sigma_Z^2/(2V)$, maximal at $t^*=Vc_0L\upsilon/\sigma_Z^2$; so
+\begin{equation}\label{eq:P2lower}
+P_2(\Theta):=\max_{\mathbf q\ge0}\Bigl\{c_0L\Theta^\top\mathbf q-\frac{\mathbf q^\top\Sigma\mathbf q}{2V}\Bigr\}\ \ge\ \frac{Vc_0^2L^2}{2\sigma_Z^2}\upsilon^2,
+\end{equation}
+with equality only if $t^*\one$, an interior point of the orthant, is a maximiser, i.e.\ only if $c_0L\Theta=t^*\Sigma\one/V$, i.e.\ $\Theta=\upsilon\,\Sigma\one/\sigma_Z^2$.
+
+\emph{Uniform noise is the only law of mean $\bar a$ with $C=c_0$.} Let $\pi'$ have mean $\bar a$ and $C(\pi')=c_0$. The lattice input attains $c_0$, so it is the optimal input and Lemma~\ref{lem:optinput}(b) gives $\D(W_i\|\omega^0)\le c_0(i+1)$ for all $i$. If $\pi'_a=0$ for some $a$, pick $a''$ with $\pi'_{a''}>0$ and $s\equiv a-a''\not\equiv0$; row $s$ puts mass on cell $s+a''$, of residue $a$, where $\omega^0$ vanishes, a contradiction. So $\pi'>0$ and~\eqref{eq:rowB} gives $\Delta_s(c_0)\le0$ for all $s$. Summing and using $\sum_s\Theta_s=0$ gives $\sum_s\D(\pi'\|\pi'^{(s)})\le0$, so $\pi'=\pi'^{(1)}$ is uniform.
+
+\emph{Upper bound.} The law $\pi_a=L^{-1}+\upsilon(a-\bar a)/(L\sigma_Z^2)$ has mean $\bar a+\upsilon$ and, since $\sum_{a=L-s}^{L-1}(a-\bar a)=s(L-s)/2$, satisfies $\Theta=\upsilon\Sigma\one/\sigma_Z^2$ and $\eta=O(\upsilon)$. Equality holds in~\eqref{eq:P2lower}, and Theorem~\ref{thm:surface} gives $C(\pi)=c_0+Vc_0^2L^2\upsilon^2/(2\bar\ell\sigma_Z^2)+o(\upsilon^2)$.
+
+\emph{Near-minimisers are close to uniform.} Let $\pi^{(\upsilon)}$ have mean $\bar a+\upsilon$ and $C(\pi^{(\upsilon)})\le c_0+O(\upsilon^2)$; minimisers exist by Lemma~\ref{lem:optinput}(c) and qualify. Every limit point as $\upsilon\downarrow0$ has mean $\bar a$ and capacity $c_0$, so it is $\nu$, and $\eta\to0$. Suppose $\upsilon/\eta\to0$ along a subsequence. Then $w=(\pi^{(\upsilon)}-\nu)/\eta$ has a limit point $w^\circ$ with $\|w^\circ\|_1=1$ and $\sum_aw^\circ_a=\sum_aaw^\circ_a=0$. Its vector $\Theta(w^\circ)$ is nonzero and has zero sum, so some coordinate $\Theta_s(w^\circ)>0$. Testing $\mathbf q=t\eta\,\mathbf 1_s$ with a small fixed $t>0$ in Theorem~\ref{thm:surface} gives $C(\pi^{(\upsilon)})-c_0\ge\gamma\eta^2-o(\eta^2)$ with $\gamma=\{tc_0L\Theta_s(w^\circ)-t^2\Sigma_{ss}/(2V)\}/\bar\ell>0$, contradicting $C(\pi^{(\upsilon)})-c_0=O(\upsilon^2)=o(\eta^2)$. Hence $\eta=O(\upsilon)$.
+
+\emph{Lower bound and shape.} For such $\pi^{(\upsilon)}$, Theorem~\ref{thm:surface} and~\eqref{eq:P2lower} give $C(\pi^{(\upsilon)})\ge c_0+Vc_0^2L^2\upsilon^2/(2\bar\ell\sigma_Z^2)-o(\upsilon^2)$, which with the upper bound proves the formula. If $\pi^{(\upsilon)}$ attains the minimum to $o(\upsilon^2)$, then $P_2(\Theta(\pi^{(\upsilon)}))\le Vc_0^2L^2\upsilon^2/(2\sigma_Z^2)+o(\upsilon^2)$. The function $P_2$ is homogeneous of degree two and continuous, and $w=(\pi^{(\upsilon)}-\nu)/\upsilon$ is bounded with $\one^\top\Theta(w)=1$; at any limit point $w^\circ$ equality holds in~\eqref{eq:P2lower} (with $\upsilon=1$), so $\Theta(w^\circ)=\Sigma\one/\sigma_Z^2$ and, by injectivity, $w^\circ_a=(a-\bar a)/(L\sigma_Z^2)$. All limit points agree, which is the stated form of $\pi^{(\upsilon)}$.
+\end{proof}
+
+At $L=2$: $c_0=\log\varphi$, $b_0=\varphi^{-2}$, $V=1$, $\bar\ell=\sqrt5$ and $\sigma_Z^2=1/4$, so the coefficient is $8(\log\varphi)^2/\sqrt5$, as in Theorem~\ref{thm:curv}.
+
+\subsection{The truncated geometric law is not least favourable}
+\begin{lemma}[First-order change of capacity]\label{lem:envelope}
+Let $\pi$ be a positive law on $\{0,\dots,m\}$, let $v\in\mathbb R^{m+1}$ with $\sum_jv_j=0$, and let $\pi_t=\pi+tv$ for $|t|\le t_0$, with $t_0>0$ so small that every $\pi_t$ is positive. Assume: (H1) each $\pi_t$ has a unique optimal input $x^{(t)}$; (H2) these inputs have uniformly finite exponential moments, in the form $x^{(t)}\in\mathcal X_\theta$ for one $\theta>0$; (H3) $C(\pi_t)\to C(\pi)$ and $x^{(t)}\to x^{(0)}$ pointwise as $t\to0$. Then $t\mapsto C(\pi_t)$ is differentiable at $0$ and
+\[
+\frac{d}{dt}C(\pi_t)\Big|_{t=0}=\frac1{\ell(x^{(0)})}\sum_{j=0}^mv_j\,g_j\bigl(x^{(0)},\pi\bigr).
+\]
+By Lemma~\ref{lem:optinput}, (H1)--(H3) hold for every positive $\pi$, with $\theta=c_0$. When $\sum_jjv_j=0$ the perturbation preserves the mean.
+\end{lemma}
+\begin{proof}
+\emph{Idea.} Capacity is a maximum over inputs, so its derivative is the derivative of $I_{\pi_t}$ at the optimal input; the only work is to justify differentiating under the sums and to compare with the optimum of the perturbed law.
+
+Let $p_{\min}=\min_{|t|\le t_0,\,j}\pi_{t,j}>0$ and $x\in\mathcal X_\theta$. Since $p_{\min}x_i\le\omega_{i+j}\le1$, $|x_i\log\omega_{i+j}|\le x_i\log(1/p_{\min})+\sqrt{x_i}$, which is summable uniformly over $\mathcal X_\theta$ and $|t|\le t_0$. With $M_y=\max_ax_{y-a}$ we have $p_{\min}M_y\le\omega_y$ and $|(v*x)_y|\le\|v\|_1M_y$, so the $t$-derivative $-(v*x)_y(1+\log\omega_y)$ of $-\omega_y\log\omega_y$ is dominated by a summable sequence. Differentiating termwise and using $\sum_jv_j=0$,
+\[
+\frac{d}{dt}I_{\pi_t}(x)=-\sum_y(v*x)_y\log\omega_y+\sum_jv_j\log\pi_{t,j}=v^\top g(x,\pi_t).
+\]
+The same domination shows that $(x,t)\mapsto v^\top g(x,\pi_t)$ is continuous on $\mathcal X_\theta\times[-t_0,t_0]$: a term with $x_i\to x^\circ_i>0$ converges because $\omega_{i+j}\to\omega^\circ_{i+j}>0$, and a term with $x_i^\circ=0$ tends to zero.
+
+Write $x^*=x^{(0)}$. On one side, $C(\pi_t)\ge I_{\pi_t}(x^*)/\ell(x^*)$ and $C(\pi)=I_\pi(x^*)/\ell(x^*)$, so $C(\pi_t)-C(\pi)\ge t\,v^\top g(x^*,\pi)/\ell(x^*)+o(t)$. On the other, $C(\pi)\ge I_\pi(x^{(t)})/\ell(x^{(t)})$, and the mean value theorem gives $s_t$ between $0$ and $t$ with
+\[
+C(\pi_t)-C(\pi)\le\frac{I_{\pi_t}(x^{(t)})-I_\pi(x^{(t)})}{\ell(x^{(t)})}=t\,\frac{v^\top g(x^{(t)},\pi_{s_t})}{\ell(x^{(t)})}.
+\]
+By (H2)--(H3) and the continuity just shown, the last fraction tends to $v^\top g(x^*,\pi)/\ell(x^*)$. Dividing by $t>0$ and by $t<0$ gives both one-sided derivatives.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:nongeom}]
+\emph{Idea.} By Lemma~\ref{lem:envelope} it suffices to show that the second difference $g_2-2g_1+g_0$ of the gradient at the geometric law is positive, because the stated move is $v=(-1,2,-1,0,\dots,0)$ and $v^\top g=-(g_2-2g_1+g_0)$. At the geometric law the optimal output is the equal-sums output of Theorem~\ref{thm:geom}(a), and the second difference becomes a pairing between the residue totals of the input and the second differences of the tilt constants $d_a$. The tilt is strictly convex in the residue; the residue totals are decreasing because the mean block index is convex in the residue, and this convexity reduces to two numerical bounds on the block-index law.
+
+\emph{Setting.} Let $L\ge3$, $\delta>1$, $\pi_a=\delta^a/S_\delta$, $c=C(\pi)$, and use~\eqref{eq:ref}--\eqref{eq:equal} at this $c$. By Theorem~\ref{thm:geom}(a) and Lemma~\ref{lem:cert} (with $\Omega=1$), the optimal input is $x_i=S_\delta\delta^i\zeta_i$ and its output is $\omega$. Put $\xi=L\log\delta>0$, so $T=\tau^L=e^{-\xi}$, and $U=u^L=e^{-(Lc+\xi)}<1$. Let $\mathcal F(d)=\sum_{k\ge0}U^ke^{-dT^k}$ and let $K$ denote a random block index with $\Pr_d(K=k)=U^ke^{-dT^k}/\mathcal F(d)$; write $\mathcal E(d)=\E_dT^K$. Since $\tilde\omega_{kL+a}=\Lambda u^aU^ke^{-T^kd_a}$, the equal-sums condition is $u^a\mathcal F(d_a)=u^0\mathcal F(d_0)$. The function $\log\mathcal F$ is strictly decreasing and strictly convex on $\mathbb R$ with range $\mathbb R$, and $(\log\mathcal F)'=-\mathcal E$. So
+\begin{equation}\label{eq:da}
+\log\mathcal F(d_a)=\log\mathcal F(d_0)+a\,\frac{Lc+\xi}{L}
+\end{equation}
+defines $d_a$ for every real $a\in[0,L-1]$, agrees with~\eqref{eq:equal} at integers, and $a\mapsto d_a$ is strictly decreasing and strictly convex (the inverse of a strictly decreasing strictly convex function has both properties). With $\sum_a\delta^ad_a=0$ this gives $d_0>0>d_{L-1}$. Put $\mathcal M(a)=\E_{d_a}K$.
+
+\emph{Step 1: the gradient.} Extend $d$ by $d_{b+L}=Td_b$, so $\vartheta_{kL+b}=T^kd_b$ for all $b\ge0$. By~\eqref{eq:ref}, $\log\omega_{i+j}=\log\Lambda-c(i+j)-\vartheta_{i+j}$, so $g_j$ is an affine function of $j$ plus $\sum_ix_i\vartheta_{i+j}$. Grouping $i=kL+a$ and using $x_{kL+a}T^k=S_\delta\delta^a\zeta_{kL+a}$,
+\[
+\sum_ix_i\vartheta_{i+j}=S_\delta\sum_{a=0}^{L-1}\delta^a\Bigl(\sum_k\zeta_{kL+a}\Bigr)d_{a+j}.
+\]
+Let $\tilde\Omega=\sum_k\tilde\omega_{kL+a}$ (independent of $a$ by~\eqref{eq:equal}), $\bar\zeta_a=\tilde\Omega^{-1}\sum_k\zeta_{kL+a}$ and $\chi_b=\delta^b(d_{b+2}-2d_{b+1}+d_b)$. Then
+\begin{equation}\label{eq:d2g}
+g_{j+2}-2g_{j+1}+g_j=S_\delta\tilde\Omega\,\delta^{-j}\sum_{a=0}^{L-1}\bar\zeta_a\chi_{a+j}\qquad(0\le j\le L-3).
+\end{equation}
+The sequence $\chi$ has period $L$ (because $\delta^LT=1$) and sums to zero over a period: with $\hat d_b=\delta^bd_b$, which is $L$-periodic, $\sum_{b<L}\chi_b=(\tau^2-2\tau+1)\sum_{b<L}\hat d_b=0$ by~\eqref{eq:equal}. By strict convexity $\chi_b>0$ for $0\le b\le L-3$; also $\chi_{L-2}=\delta^{L-2}\{(Td_0-d_{L-1})+(d_{L-2}-d_{L-1})\}>0$. Hence $\chi_{L-1}=-\sum_{b\le L-2}\chi_b<0$ and, at $j=0$,
+\begin{equation}\label{eq:d2g0}
+g_2-2g_1+g_0=S_\delta\tilde\Omega\sum_{a=0}^{L-2}\chi_a\bigl(\bar\zeta_a-\bar\zeta_{L-1}\bigr).
+\end{equation}
+It remains to show $\bar\zeta_{L-1}<\bar\zeta_a$ for every $a\le L-2$.
+
+\emph{Step 2: residue totals and the mean block index.} Since $\tilde\omega_j=\sum_{a<L}\zeta_{j-a}$, summing gives $\sum_i\zeta_i=\tilde\Omega$, so $\sum_a\bar\zeta_a=1$. The residue-$b$ part of $\tilde\omega$, normalised, is the law of $kL+b$ with $k\sim\Pr_{d_b}$, so $\sum_{j\equiv b}j\tilde\omega_j=\tilde\Omega(b+L\mathcal M(b))$. On the other hand each $\zeta_i$ contributes to exactly one cell $i+a'$ of residue $b$, with $a'=(b-i)\bmod L$. Subtracting the identities for $b$ and $b-1$ ($1\le b\le L-1$), the offset $a'$ grows by one for every $i$ except $i\equiv b$, where it drops by $L-1$; hence $\tilde\Omega(1+L\mathcal M(b)-L\mathcal M(b-1))=\tilde\Omega-L\sum_k\zeta_{kL+b}$, that is
+\[
+\bar\zeta_b=\mathcal M(b-1)-\mathcal M(b)\quad(1\le b\le L-1),\qquad\bar\zeta_0=1+\mathcal M(L-1)-\mathcal M(0).
+\]
+(All series converge geometrically since $U<1$.) If $\mathcal M$ is strictly convex on $[0,L-1]$ then $\bar\zeta_1>\bar\zeta_2>\dots>\bar\zeta_{L-1}$. If moreover $\mathcal M(0)<2/3$ then $\bar\zeta_0>1/3\ge1/L$; the remaining $L-1\ge2$ entries then sum to less than $(L-1)/L$, so the smallest, $\bar\zeta_{L-1}$, is below $1/L<\bar\zeta_0$. By~\eqref{eq:d2g0} the theorem follows once we prove
+\begin{equation}\label{eq:threshold}
+\text{(T1)}\ \ \mathcal M(0)<2/3,\qquad\text{(T2)}\ \ \mathcal E(d_0)>\sqrt T,
+\end{equation}
+and that (T2) implies strict convexity of $\mathcal M$.
+
+\emph{Step 3: (T2) implies convexity.} Let $\E'_d$ be the expectation under the weights $\Pr_d(K=k)T^k/\mathcal E(d)$, and $\Psi(d)=\E_dK-\E'_dK$. Differentiating~\eqref{eq:da}, $d_a'=-(Lc+\xi)/(L\,\mathcal E(d_a))$, and $\partial_d\E_dK=-\operatorname{Cov}_d(K,T^K)$, so $\mathcal M'(a)=-\frac{Lc+\xi}L\Psi(d_a)$. Both $\Pr_d$ and the tilted weights are of the form $\propto w_ke^{-dT^k}$, so, with $p_k=\Pr_d(K=k)$,
+\[
+\Psi'(d)=\operatorname{Cov}'_d(K,T^K)-\operatorname{Cov}_d(K,T^K)=\sum_{k<k'}p_kp_{k'}(k'-k)(T^k-T^{k'})\Bigl(1-\frac{T^{k+k'}}{\mathcal E(d)^2}\Bigr),
+\]
+differentiation being justified by geometric majorants on bounded $d$-intervals. Since $\mathcal E$ is decreasing ($\mathcal E'=-\operatorname{Var}_d T^K$), for $d\in[d_{L-1},d_0]$ we have $\mathcal E(d)\ge\mathcal E(d_0)>\sqrt T\ge T^{(k+k')/2}$ for $k<k'$, so every term is positive and $\Psi'>0$. As $a\mapsto d_a$ decreases strictly, $\mathcal M'$ increases strictly.
+
+\emph{Step 4: the numerical bounds.} We number the decimal inequalities (i)--(xii) as in the verification script \texttt{nongeom\_inequalities.py}; (i)--(x) are each checked in ball arithmetic (Appendix~\ref{app:repro}), and (xi), (xii) are the analytic deductions proved here. We use one elementary fact:
+\begin{equation}\label{eq:star}
+0<w<\tfrac13,\ 0<T<1\quad\Longrightarrow\quad\frac{1-w}{1-wT}>\sqrt T .
+\end{equation}
+Indeed, with $s=\sqrt T$, $f(s)=1-w-s+ws^3$ has $f(1)=0$ and $f'(s)=3ws^2-1<0$ on $[0,1]$.
+
+First, $C(\pi)\ge c_0$, and $Lc_0>1.14$ for every $L\ge3$: as $e^{-c}+e^{-Lc}$ decreases in $c$, this is $e^{-1.14/L}+e^{-1.14}>1$, whose left side increases in $L$, and at $L=3$ it is (i) $e^{-0.38}+e^{-1.14}>1$. So $Lc+\xi>1.14+\xi$. Next, the mean of $\pi$ satisfies
+\[
+1-\frac\mu L=\frac1{L(1-e^{-\xi/L})}-\frac1{e^\xi-1}\ \ge\ \frac1\xi-\frac1{e^\xi-1}.
+\]
+Jensen's inequality for the convex $\log\mathcal F$ with weights $\pi_a$, using $\sum_a\pi_ad_a=0$ and~\eqref{eq:da}, gives $\log\mathcal F(0)\le\log\mathcal F(d_0)+(Lc+\xi)\mu/L$, i.e.
+\begin{equation}\label{eq:jensen}
+\mathcal F(d_0)\ge e^{-(Lc+\xi)\mu/L}\,\mathcal F(0)=\frac{e^{-(Lc+\xi)\mu/L}}{1-U}.
+\end{equation}
+
+\emph{Case $\xi\ge0.8$.} From $e^\xi-1\ge\xi+\xi^2/2+\xi^3/6$ we get $1/\xi-1/(e^\xi-1)\ge(\xi+3)/(\xi^2+3\xi+6)$, and $(1.14+\xi)(\xi+3)-0.8(\xi^2+3\xi+6)=0.2\xi^2+1.74\xi-1.38$, which is increasing and positive at $\xi=0.8$ by (ii); the script also checks the equivalent ratio form (ii$'$). Hence $(Lc+\xi)(1-\mu/L)>0.8$. Since $d_0>0$, bounding the numerator of $\mathcal M(0)$ by $\sum_kkU^k$ and using~\eqref{eq:jensen} and $U<e^{-1.94}$,
+\[
+\mathcal M(0)\le\frac{e^{-(Lc+\xi)(1-\mu/L)}}{1-U}<\frac{e^{-0.8}}{1-e^{-1.94}}<0.525<\frac1{1+e^{-0.4}}\le\frac1{1+\sqrt T}
+\]
+by (iii) and (iv). This gives (T1). For (T2), $1-T^k\le k(1-T)$ gives $\mathcal E(d_0)\ge1-\mathcal M(0)(1-T)$, which exceeds $\sqrt T$ exactly when $\mathcal M(0)<1/(1+\sqrt T)$; this is (xi).
+
+\emph{Case $0<\xi\le0.8$.} The function $\xi\mapsto1-1/\xi+1/(e^\xi-1)$ is increasing (its derivative is positive because $2\sinh(\xi/2)>\xi$), so $\mu/L<0.57$ by (v). Moreover $(1-T)/\sqrt T=2\sinh(\xi/2)\le1.03\,\xi$ by (vi) (as $\sinh y/y$ increases), so by (vii)
+\[
+\frac\mu L\cdot\frac{1-T}{\sqrt T}\le0.61\,\xi .
+\]
+At $d=0$, $\mathcal E(0)=(1-U)/(1-UT)>\sqrt T$ by~\eqref{eq:star}, because $U<e^{-1.14}<1/3$ by (viii); this is (xii). If (T2) fails, let $d_*\in(0,d_0]$ be the first point with $\mathcal E(d_*)=\sqrt T$; otherwise put $d_*=d_0$. Then $\mathcal E\ge\sqrt T$ on $[0,d_*]$, and integrating $(\log\mathcal F)'=-\mathcal E$ and using~\eqref{eq:jensen},
+\[
+d_*\sqrt T\le\log\mathcal F(0)-\log\mathcal F(d_*)\le\log\mathcal F(0)-\log\mathcal F(d_0)\le(Lc+\xi)\mu/L .
+\]
+At $d_*$ the successive ratios $\Pr(K=k+1)/\Pr(K=k)=Ue^{d_*T^k(1-T)}$ are at most
+\[
+z_*=e^{-(Lc+\xi)+(1-T)d_*}\le e^{-(Lc+\xi)(1-0.61\xi)}\le z(\xi):=e^{-(1.14+\xi)(1-0.61\xi)} .
+\]
+By (ix), $z(\xi)<\min\{0.4,\,1/(1+\sqrt T+T)\}$ on $[0,0.8]$. Then $\Pr(K\ge k+1)\le z_*\Pr(K\ge k)$, so $K$ is stochastically below a geometric variable with ratio $z_*$; hence $\E_{d_*}K\le z_*/(1-z_*)<2/3$ and, as $T^K$ decreases in $K$ and $(1-w)/(1-wT)$ decreases in $w$, $\mathcal E(d_*)\ge(1-z_*)/(1-z_*T)\ge(1-z(\xi))/(1-z(\xi)T)>\sqrt T$. These are the two parts of (x). The second part needs care near $T=1$, where both sides tend to one: for $\xi\le0.1$ one has $(1.14+\xi)(1-0.61\xi)\ge1.14$, so $z(\xi)\le e^{-1.14}<1/3$ by (viii) and~\eqref{eq:star} applies; for $0.1\le\xi\le0.8$ it is equivalent to the second bound in (ix). So $\mathcal E(d_*)>\sqrt T$, no first equality point exists, $d_*=d_0$, and both (T2) and (T1) hold.
+
+\emph{Conclusion.} By Steps 2--4, $\bar\zeta_{L-1}<\bar\zeta_a$ for $a\le L-2$, so~\eqref{eq:d2g0} gives $g_2-2g_1+g_0>0$. With $v=(-1,2,-1,0,\dots,0)$, which preserves total mass and mean, Lemma~\ref{lem:envelope} gives $\frac{d}{dt}C(\pi+tv)|_{t=0}=-(g_2-2g_1+g_0)/\ell(x)<0$. So moving a small mass $t$ from each of the additions $0$ and $2$ to addition $1$ strictly decreases capacity, and $\pi$ does not minimise $C$ at its mean.
+\end{proof}
+
+\subsection{Least favourable law near the maximum mean}
+Subtracting $m$ at the receiver, the channel is $Y=X-J$ with $J=m-Z$; write $r_j=\Pr(J=j)$, $\omega_y=\sum_jr_jx_{y+j}$ ($y\ge-m$, with $x_i=0$ for $i<0$), $I_r(x)$ for the information and
+\[
+\gamma_j(x,r)=\log r_j-\sum_{i\ge0}x_i\log\omega_{i-j},\qquad 0\le j\le m,
+\]
+which is $g_{m-j}$ of~\eqref{eq:gB} in deficit coordinates, so~\eqref{eq:tangentB} holds with $\gamma$. Let $\mathcal Q_m(\varepsilon)$ be the laws $r$ on $\{0,\dots,m\}$ with $\sum_jjr_j=\varepsilon$, so that $\underline C_m(\varepsilon)=\min_{\mathcal Q_m(\varepsilon)}C$ (attained by Lemma~\ref{lem:optinput}(c)). Note $r_0\ge1-\varepsilon$ and $\varepsilon/m\le \bar r_1\le\varepsilon$, where $\bar r_k=\sum_{j\ge k}r_j$. Put $\Upsilon=\log(1/\varepsilon)$. Constants may depend on $m$ only.
+
+\begin{lemma}[Regularity near the invertible channel]\label{lem:regular}
+There are $\varepsilon_0,K_0>0$ such that for $0<\varepsilon<\varepsilon_0$ and every $r\in\mathcal Q_m(\varepsilon)$ the optimal input $x$ has full support, and with $c=C(r)$,
+\[
+|c-\log2|\le K_0\varepsilon\Upsilon,\qquad\bigl|x_ie^{ci}-\tfrac12\bigr|\le K_0\varepsilon\Upsilon\quad(i\ge0).
+\]
+\end{lemma}
+\begin{proof}
+\emph{Idea.} Near $r=\one_0$ the row equations for the output form a contraction around the noiseless solution, so they can be solved exactly with a positive input; Lemma~\ref{lem:cert} then identifies this input as the optimum.
+
+The geometric input $x_i=2^{-i-1}$ gives $I\ge H(X)-H(J)=2\log2-O(\varepsilon\Upsilon)$ at cost $2$, and $I\le H(X)$ gives $C\le\log 2$; so $|c-\log2|=O(\varepsilon\Upsilon)$. Fix a trial $c$ with $|c-\log2|\le K_0\varepsilon\Upsilon$, put $\varrho=e^{-c}$ and look for an output $\omega_y=\varrho^y\alpha_y$ ($y\ge0$) and input $x_i=\varrho^i\beta_i$. The equations $\omega=x*r$ on $y\ge0$ read $\alpha=\mathcal T\beta$ with $(\mathcal T\beta)_y=r_0\beta_y+\sum_{j\ge1}r_j\varrho^j\beta_{y+j}$, and $\|\mathcal T-\mathrm{Id}\|_\infty\le2\varepsilon$, so $\beta=\mathcal T^{-1}\alpha=\alpha+O(\varepsilon\|\alpha\|_\infty)$. Set $\alpha_{-k}=\varrho^k\omega_{-k}=\varrho^k\sum_{j\ge k}r_j\varrho^{j-k}\beta_{j-k}$ for $1\le k\le m$; on the sup-norm ball $\|\alpha-\varrho\|_\infty\le\varrho/4$ the $\beta_i$ are bounded above and below, so $\alpha_{-k}$ is comparable to $\bar r_k$. A cell with $\bar r_k=0$ is never reached and is dropped. Since $\sum_jr_j(i-j)=i-\varepsilon$, the row equalities $\D(W_i\|\omega)=c(i+1)$, $i\ge0$, are
+\[
+\log \alpha_i=r_0^{-1}\Bigl[-H(r)-c(1+\varepsilon)-\sum_{j\ge1}r_j\log \alpha_{i-j}\Bigr].
+\]
+Use the right side to define a map of the ball. For $i-j=-k<0$, $\bar r_k\ge r_j$ gives $r_j|\log \alpha_{-k}|\le r_j\log(1/r_j)+O(r_j)$, so the sum is $O(H(r)+\varepsilon)=O(\varepsilon\Upsilon)$ and the image is $\varrho e^{O(\varepsilon\Upsilon)}$, inside the ball. A sup-norm change of size $\epsilon'$ in $\alpha$ changes $\beta$ by $O(\epsilon')$, each $\alpha_{-k}$ by $O(\epsilon'\,\bar r_k)$, hence each $\log \alpha_{i-j}$ by $O(\epsilon')$, and the image by $O(\varepsilon\epsilon')$. So the map is a contraction; its fixed point gives an output with all row equalities and a positive input with $\beta_i=\varrho+O(\varepsilon\Upsilon)$. By Lemma~\ref{lem:cert}, $F_\infty(c)=\log\sum_y\omega_y$ and the input is the unique optimum of the penalised problem. At $c=C(r)$ the mass is one, so this input is the optimal input, and $x_ie^{ci}=\beta_i=\tfrac12+O(\varepsilon\Upsilon)$.
+\end{proof}
+
+Call an input law $x$ \emph{regular} if it satisfies the conclusion of Lemma~\ref{lem:regular} for some $c$ with $|c-\log2|\le K_0\varepsilon\Upsilon$; optimal inputs of laws in $\mathcal Q_{m'}(\varepsilon)$, $m'\le m$, are regular.
+
+\begin{proof}[Proof of Theorem~\ref{thm:powers}]
+\emph{Idea.} A minimising law is, by the saddle property, a minimiser of information at its own optimal input, which is close to the noiseless geometric input. Stationarity makes the gradient $\gamma_j$ affine in $j$. Because the cell $-k$ is reached essentially only from input $0$, $\gamma_j$ is an explicit triangular function of $-\log r_1,\dots,-\log r_j$, and solving the triangular system gives the powers. The cost of one more deficit is the divergence lost in the cell $-m$.
+
+\emph{Step 1: positivity and stationarity at a regular input.} Fix a regular $x$ and let $r$ minimise $I_\cdot(x)$ over $\mathcal Q_m(\varepsilon)$. Suppose $r_j=0$ for some $j$, let $p\in\mathcal Q_m(\varepsilon)$ be positive and $r^\tau=(1-\tau)r+\tau p$. In $I_{r^\tau}(x)=H(\omega^\tau)-H(r^\tau)$, the term $-H(r^\tau)$ changes by $-\tau\Upsilon_\tau\sum_{j:r_j=0}p_j+O(\tau)$ with $\Upsilon_\tau=\log(1/\tau)$. Cells $y\ge0$ have $\omega_y\ge r_0x_y>0$, and there the change of $H(\omega^\tau)$ is $O(\tau)$ by the geometric bounds; new cells are negative cells $-k$ with $\bar r_k=0$, reached only from deficits $j\ge k$ with $r_j=0$, and they add $\tau\Upsilon_\tau\sum_{\mathrm{new}\,y}\omega^p_y+O(\tau)$. For each $j$ with $r_j=0$ the new cells reached from $j$ receive at most $p_j\sum_{i<j}x_i<p_j$. So $I$ decreases for small $\tau$, a contradiction; hence $r>0$. The derivative of $I_r(x)$ along $v$ with $\sum v=0$ is $v^\top\gamma$ (as in Lemma~\ref{lem:envelope}), and $r$ is an interior minimiser of a convex function on the slice $\{\sum r=1,\ \sum jr_j=\varepsilon\}$, so
+\begin{equation}\label{eq:affineB}
+\gamma_j=\gamma_0+j(\gamma_1-\gamma_0)\qquad(0\le j\le m).
+\end{equation}
+
+\emph{Step 2: the ratios.} For $y\ge0$, $\omega_y$ is comparable to $2^{-y}$, and $\omega_{-k}$ is comparable to $\bar r_k$. Put $\lambda=e^{\gamma_1-\gamma_0}$; by~\eqref{eq:affineB},
+\[
+\frac{r_{j+1}}{r_j}=\lambda\exp\Bigl(\sum_{i\ge0}x_i\log\frac{\omega_{i-j-1}}{\omega_{i-j}}\Bigr),
+\]
+and every ratio inside the logarithm is bounded above, so $r_{j+1}/r_j=O(\lambda)$. At $j=0$ the term $i=0$ is $x_0\log(\omega_{-1}/\omega_0)=x_0\log\varepsilon+O(1)$ and the others are $O(1)$, so $r_1\le\varepsilon$ gives $\lambda=O(\varepsilon^{1-x_0})=O(\varepsilon^{1/2}e^{O(\varepsilon\Upsilon^2)})=o(1)$. Hence $\sum_{j\ge2}jr_j=o(r_1)$, $r_1\sim\varepsilon$, and $\omega_{-k}=x_0r_k(1+o(1))$ for $1\le k\le m$.
+
+\emph{Step 3: the powers.} Let $\mathcal D_j=-\log r_j$. Since $x_i\to2^{-i-1}$ and $\omega_y\to2^{-y-1}$ ($y\ge0$) with geometric domination, $\sum_{i\ge j}x_i(-\log\omega_{i-j})\to\sum_{i\ge j}2^{-i-1}(i-j+1)\log2=2^{1-j}\log2$. For $i<j$, $-\log\omega_{i-j}=\mathcal D_{j-i}+\log2+o(1)$. Thus
+\[
+\gamma_j=-\mathcal D_j+\sum_{i=0}^{j-1}x_i\bigl(\mathcal D_{j-i}+\log2\bigr)+2^{1-j}\log2+o(1).
+\]
+In particular $\gamma_0=2\log2+o(1)$ and, as $\mathcal D_1=\Upsilon+o(1)$ and $x_0\Upsilon=\Upsilon/2+O(\varepsilon\Upsilon^2)$, $\gamma_1=-\Upsilon/2+\tfrac32\log2+o(1)$. By~\eqref{eq:affineB}, $\gamma_j=-j\Upsilon/2+(2-j/2)\log2+o(1)$. The coefficient of $\mathcal D_j$ is $-(1-x_0)$, so induction gives $\mathcal D_j=O(\Upsilon)$, and replacing $x_i$ by $2^{-i-1}$ costs $O(\varepsilon\Upsilon^2)=o(1)$:
+\begin{equation}\label{eq:triang}
+-\mathcal D_j+\sum_{i=0}^{j-1}2^{-i-1}\mathcal D_{j-i}=-\frac j2\Upsilon+\Bigl(1-\frac j2-2^{-j}\Bigr)\log2+o(1).
+\end{equation}
+The exponents satisfy $\sum_{i=0}^{j-1}2^{-i-1}\mathfrak a_{j-i}=\mathfrak a_j-j/2$ and $\sum_{i=0}^{j-1}2^{-i-1}\mathfrak b_{j-i}=\mathfrak b_j+1-j/2-2^{-j}$: both sums $S_j$ obey $S_j=\tfrac12(\mathfrak a_j\text{ or }\mathfrak b_j)+\tfrac12S_{j-1}$, and the claims reduce to $\mathfrak a_j-e_{j-1}=(j+1)/2$ and $\mathfrak b_j-f_{j-1}=(j-1)/2$, which hold, with the case $j=1$ checked directly. So $E_j=\mathcal D_j-\mathfrak a_j\Upsilon-\mathfrak b_j\log2$ satisfies $-\tfrac12E_j+\sum_{i=1}^{j-1}2^{-i-1}E_{j-i}=o(1)$, and induction gives $E_j=o(1)$, i.e.\ $r_j=2^{-\mathfrak b_j}\varepsilon^{\mathfrak a_j}(1+o(1))$ for $1\le j\le m$. All bounds are uniform over regular $x$. A minimising law $r^{[m]}$ of $C$ over $\mathcal Q_m(\varepsilon)$ minimises $I_\cdot(x^{[m]})$ at its optimal input by Lemma~\ref{lem:saddle}, and $x^{[m]}$ is regular; this proves the first claim.
+
+\emph{Step 4: one more deficit.} Let $m\ge2$, fix $x\in\{x^{[m]},x^{[m-1]}\}$ (optimal inputs of minimisers at limits $m$ and $m-1$), let $r$ minimise $I_\cdot(x)$ over $\mathcal Q_m(\varepsilon)$, and let $r'\in\mathcal Q_{m-1}(\varepsilon)$, with output $\omega'$. By~\eqref{eq:affineB}, $r'^\top\gamma=\gamma_0+\varepsilon(\gamma_1-\gamma_0)=r^\top\gamma=I_r(x)$, so~\eqref{eq:tangentB} becomes
+\begin{equation}\label{eq:divdiff}
+I_{r'}(x)-I_r(x)=\D(r'\|r)-\D(\omega'\|\omega).
+\end{equation}
+\emph{Upper bound.} Take $r'_m=0$, $r'_1=r_1+mr_m$, $r'_0=r_0-(m-1)r_m$ and $r'_j=r_j$ otherwise; this lies in $\mathcal Q_{m-1}(\varepsilon)$ and, as $r_m=o(r_1)$, $\D(r'\|r)=mr_m-(m-1)r_m+o(r_m)=r_m(1+o(1))$. The cell $-m$ has $\omega_{-m}=x_0r_m$ and $\omega'_{-m}=0$; merging all other cells gives $\D(\omega'\|\omega)\ge-\log(1-x_0r_m)\ge x_0r_m$. So $\min_{\mathcal Q_{m-1}}I_\cdot(x)-I_r(x)\le(\tfrac12+o(1))r_m$.
+\emph{Lower bound.} Let $r'$ minimise $I_\cdot(x)$ over $\mathcal Q_{m-1}(\varepsilon)$. The pair $(J,Y)$ has law $r_jx_{y+j}$ under $r$ and $r'_jx_{y+j}$ under $r'$, so the chain rule writes~\eqref{eq:divdiff} as $\sum_y\omega'_y\,\D(\Pr\nolimits'(J\in\cdot\mid y)\|\Pr(J\in\cdot\mid y))$. The first law gives no mass to $J=m$, which has conditional probability $r_mx_{y+m}/\omega_y$ under the second, so each divergence is at least $-\log(1-r_mx_{y+m}/\omega_y)\ge r_mx_{y+m}/\omega_y$, and
+\[
+I_{r'}(x)-I_r(x)\ge r_m\sum_{y\ge1-m}\omega'_y\frac{x_{y+m}}{\omega_y}.
+\]
+For fixed $y\ge1-m$, $\omega'_y/\omega_y\to1$: for $y\ge0$ both tend to $2^{-y-1}$, and for $y=-k<0$ both equal $x_0r_k(1+o(1))$ with $r'_k\sim r_k\sim2^{-f_k}\varepsilon^{e_k}$ by Step~3 (applied at limit $m-1$ and at limit $m$, at the same $x$). Fatou's lemma bounds the $\liminf$ of the sum below by $\sum_{i\ge1}2^{-i-1}=\tfrac12$.
+
+Hence, with $\mathcal I_{m'}(x)=\min_{\mathcal Q_{m'}(\varepsilon)}I_\cdot(x)/\ell(x)$ and $\ell(x)\to2$,
+\[
+\mathcal I_{m-1}(x)-\mathcal I_m(x)\sim\tfrac14\,2^{-\mathfrak b_m}\varepsilon^{\mathfrak a_m}\qquad(x=x^{[m]}\text{ or }x^{[m-1]}).
+\]
+By Lemma~\ref{lem:saddle}, $\underline C_{m'}=\max_x\mathcal I_{m'}(x)=\mathcal I_{m'}(x^{[m']})$. So $\underline C_{m-1}-\underline C_m\ge\mathcal I_{m-1}(x^{[m]})-\mathcal I_m(x^{[m]})$ and $\underline C_{m-1}-\underline C_m\le\mathcal I_{m-1}(x^{[m-1]})-\mathcal I_m(x^{[m-1]})$, and both sides are $\sim\tfrac14 2^{-\mathfrak b_m}\varepsilon^{\mathfrak a_m}$. Summing over $m'=2,\dots,m$ and using $\mathfrak a_2=5/2<\mathfrak a_3$, $\mathfrak b_2=1/2$ gives $\underline C_m=\underline C_1-\varepsilon^{5/2}/(4\sqrt2)+o(\varepsilon^{5/2})$. Finally $\mathcal Q_1(\varepsilon)$ consists of the Bernoulli law with $\Pr(Z=1)=1-\varepsilon$ (for $m=1$), so $\underline C_1$ is its capacity.
+\end{proof}
+
+\subsection{Certified worst rates}
+\begin{proof}[Proof of Theorem~\ref{thm:boundedmin}]
+\emph{Idea.} At a fixed input, information is convex in the noise, so its tangent plane at any positive law is a lower bound valid for every law of the same mean; at a fixed law, Lemma~\ref{lem:cert} gives an upper bound. At a true saddle pair both bounds are tight, and continuity lets rational pairs approach it. For the capped lower bound the input must be allowed, i.e.\ supported in $\{0,\dots,N-1\}$; we assume this (for the uncapped bound any finite input will do). Let $0<\mu<m$, $N\ge2$, and let $\mathcal P_\mu$ be the laws on $\{0,\dots,m\}$ with mean $\mu$.
+
+\emph{The bounds.} By~\eqref{eq:tangentB}, $I_{\pi'}(x)\ge\pi'^\top g\ge\ell(x)\,\underline R(x,\pi)$ for every $\pi'\in\mathcal P_\mu$, so $C_N(\pi')\ge\underline R$ and $C(\pi')\ge\underline R$. The output $\omega=x*\pi$ is a probability and $\D(W_i\|\omega)\le\overline R_N(i+1)$ for $i<N$, so Lemma~\ref{lem:cert} gives $F_N(\overline R_N)\le0$ and $C_N^{\min}(\mu)\le C_N(\pi)\le\overline R_N$. By Proposition~\ref{prop:trunc}, $C(\pi)\le C_N(\pi)-\log(1-e^{-C(\pi)N})$, and $C(\pi)\ge\max\{C^{\min}(\mu),c_0\}\ge\underline c$; the right side decreases in $C(\pi)$, which gives the bound for $C^{\min}(\mu)$.
+
+\emph{A tight pair.} By Lemma~\ref{lem:optinput} there is a minimiser $\pi^*$ of $C_N$ over $\mathcal P_\mu$, with unique optimal input $x^*$; Lemma~\ref{lem:saddle} makes $\pi^*$ a minimiser of $I_\cdot(x^*)$ over $\mathcal P_\mu$. By Lemma~\ref{lem:optinput}(b), $\D(W_i\|\omega^*)<\infty$ for every allowed $i$, so $\omega^*>0$ on every cell reachable from an allowed input. Since $C_N(\pi^*)>0$, $x^*$ uses at least two inputs, so its support contains some $i\ge1$ and some $i'\le N-2$. Suppose $\pi^*$ has a zero; choose a zero $j$ adjacent to a positive entry $j'=j\pm1$. Taking $i\ge1$ if $j'=j+1$ and $i'\le N-2$ if $j'=j-1$, we find a used input $i_0$ such that $i_0+j-j'$ is allowed; then the cell $i_0+j$ is reachable through $j'$ and has $\omega^*_{i_0+j}>0$. Now mix in a positive $p\in\mathcal P_\mu$ as in Step~1 of the proof of Theorem~\ref{thm:powers}: the entropy of the noise gains $\tau\log(1/\tau)\sum_{j:\pi^*_j=0}p_j$, the new output cells gain at most $\tau\log(1/\tau)\sum_{j:\pi^*_j=0}p_j\Pr_{x^*}(i+j\ \text{new})$, which is strictly smaller because $\Pr_{x^*}(i+j\text{ new})\le1-x^*_{i_0}$ for our $j$, and all other changes are $O(\tau)$ on this finite alphabet. Information at $x^*$ would decrease, a contradiction. So $\pi^*$ is positive, and $\omega^*>0$ on the full output range. The first-order condition for the convex function $\pi'\mapsto I_{\pi'}(x^*)$ at its minimiser over $\mathcal P_\mu$ is $\pi'^\top g(x^*,\pi^*)\ge\pi^{*\top}g(x^*,\pi^*)=I_{\pi^*}(x^*)$ for all $\pi'\in\mathcal P_\mu$; hence $\underline R(x^*,\pi^*)=C_N(\pi^*)=C_N^{\min}(\mu)$. Lemma~\ref{lem:optinput}(b) gives $\D(W_i\|\omega^*)\le C_N(\pi^*)(i+1)$ with equality on the support, so $\overline R_N(x^*,\pi^*)=C_N^{\min}(\mu)$.
+
+\emph{The algorithm.} Given a target width $\varpi>0$, choose $N$ with $-\log(1-e^{-c_0N})\le\varpi/3$. The minimum in $\underline R$ is a linear programme over the polytope $\mathcal P_\mu$, whose vertices are the laws with at most two support points and mean $\mu$; for rational $\mu$ they are rational and finite in number. Both $\underline R$ and $\overline R_N$ are continuous at $(x^*,\pi^*)$ on pairs with $x$ supported in $\{0,\dots,N-1\}$ and $\pi\in\mathcal P_\mu$ positive: terms $x_i\log\omega_{i+j}$ with $x_i\to0$ vanish because $\omega_{i+j}\ge x_i\pi_j$, and $\omega^*$ is positive on every cell a row reaches. Rational pairs are dense in this set, so some rational pair has $\overline R_N-\underline R<\varpi/3$. Enumerate rational pairs and, for the $k$-th stage, evaluate the first $k$ pairs with interval enclosures of the logarithms at precision $k$; stop when a certified gap below $2\varpi/3$ appears. This terminates, and the output interval $[\underline R,\ \overline R_N-\log(1-e^{-\underline cN})]$ has width at most $\varpi$ and contains $C^{\min}(\mu)$. In practice one solves the saddle equations numerically and certifies the resulting pair once, as for Table~\ref{tab:lf}.
+\end{proof}
+
+\section{Reproducibility}\label{app:repro}
+All computations use Python~3.12 with \texttt{numpy}~2.3.5, \texttt{scipy}~1.17.0, \texttt{mpmath}~1.3.0, \texttt{python-\allowbreak flint}~0.9.0 (Arb ball arithmetic) and \texttt{matplotlib}~3.10.8, each on one thread. Every script whose assertions carry a claim refuses to run under \texttt{python -O}. Times are wall-clock on a shared laptop and are indicative only.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.27\linewidth}p{0.66\linewidth}@{}}
+\toprule
+Script & What it establishes \\\midrule
+\texttt{ba\_solver.py} & Independent Blahut--Arimoto solver with a Dinkelbach outer loop; returns a lower bound (the rate of an explicit input) and an upper bound (the dual bound of Lemma~\ref{lem:cert}) \\
+\texttt{cert\_counterexample.py} & Table~\ref{tab:bpcr}: ball-arithmetic enclosures for $C_N$ and for the root of~\cite[eq.~(26)]{BPCR26}, with the hypothesis of~\cite[Theorem~4.4]{BPCR26} checked at each point \\
+\texttt{general\_check.py} & Theorem~\ref{thm:geom}: in 288 cases ($L=2,3,4$, eight values of $\delta$, $N=2,\dots,13$) the predicted support is optimal: the solver restricted to it meets the dual bound over all inputs to within $10^{-12}$ nats, and every predicted input gets positive mass \\
+\texttt{qary\_tables.py} & Corollary~\ref{cor:bern} for $A=2,3,4$ against the solver (627 cases) and Table~\ref{tab:dna} \\
+\texttt{shape\_checks.py} & Theorem~\ref{thm:unres} against~\cite[Table~1]{BPCR26}; Theorems~\ref{thm:mono}--\ref{thm:near1} numerically; Propositions~\ref{prop:trunc}--\ref{prop:lead} on grids \\
+\texttt{nongeom\_inequalities.py} & The decimal inequalities in the proof of Theorem~\ref{thm:nongeom}, in ball arithmetic \\
+\texttt{lf\_certificate.py} & Table~\ref{tab:lf}: ball-arithmetic enclosures for the worst law at $m=2$, mean $10/7$ \\
+\texttt{figure.py} & Figure~\ref{fig:cap}, with spot checks against the solver \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}\small
+\bibitem{AbdelGhaffar93} K.~A.~S. Abdel-Ghaffar, Capacity per unit cost of a discrete memoryless channel, \emph{Electronics Letters} 29(2):142--144, 1993. \doi{10.1049/el:19930096}.
+\bibitem{AnantharamVerdu96} V.~Anantharam and S.~Verd\'u, Bits through queues, \emph{IEEE Trans.\ Inf.\ Theory} 42(1):4--18, 1996. \doi{10.1109/18.481773}.
+\bibitem{Arimoto72} S.~Arimoto, An algorithm for computing the capacity of arbitrary discrete memoryless channels, \emph{IEEE Trans.\ Inf.\ Theory} 18(1):14--20, 1972. \doi{10.1109/TIT.1972.1054753}.
+\bibitem{BedekarAzizoglu98} A.~S. Bedekar and M.~Azizo\u{g}lu, The information-theoretic capacity of discrete-time queues, \emph{IEEE Trans.\ Inf.\ Theory} 44(2):446--461, 1998. \doi{10.1109/18.661496}.
+\bibitem{Blahut72} R.~E. Blahut, Computation of channel capacity and rate-distortion functions, \emph{IEEE Trans.\ Inf.\ Theory} 18(4):460--473, 1972. \doi{10.1109/TIT.1972.1054855}.
+\bibitem{BPCR26} A.~Bouette, L.~Pearson, R.~Con and J.~Ribeiro, Capacity of additive-noise sticky channels, arXiv:2608.01433v1, 2026. \doi{10.48550/arXiv.2608.01433}.
+\bibitem{Cheraghchi19} M.~Cheraghchi, Capacity upper bounds for deletion-type channels, \emph{Journal of the ACM} 66(2):9, 2019. \doi{10.1145/3281275}.
+\bibitem{CheraghchiRibeiro19} M.~Cheraghchi and J.~Ribeiro, Sharp analytical capacity upper bounds for sticky and related channels, \emph{IEEE Trans.\ Inf.\ Theory} 65(11):6950--6974, 2019. \doi{10.1109/TIT.2019.2920375}.
+\bibitem{CheraghchiRibeiro21} M.~Cheraghchi and J.~Ribeiro, An overview of capacity results for synchronization channels, \emph{IEEE Trans.\ Inf.\ Theory} 67(6):3207--3232, 2021. \doi{10.1109/TIT.2020.2997329}.
+\bibitem{DrineaMitz06} E.~Drinea and M.~Mitzenmacher, On lower bounds for the capacity of deletion channels, \emph{IEEE Trans.\ Inf.\ Theory} 52(10):4648--4657, 2006. \doi{10.1109/TIT.2006.881832}.
+\bibitem{DrineaMitz07} E.~Drinea and M.~Mitzenmacher, Improved lower bounds for the capacity of i.i.d.\ deletion and duplication channels, \emph{IEEE Trans.\ Inf.\ Theory} 53(8):2693--2714, 2007. \doi{10.1109/TIT.2007.901221}.
+\bibitem{EPdeletion} Anonymous, The fourth-order loss of independent-run inputs on the binary deletion channel, Evidence Press, 2026. \doi{10.5281/zenodo.25110392}.
+\bibitem{Heckel19} R.~Heckel, G.~Mikutis and R.~N. Grass, A characterization of the DNA data storage channel, \emph{Scientific Reports} 9:9663, 2019. \doi{10.1038/s41598-019-45832-6}.
+\bibitem{KanoriaMontanari13} Y.~Kanoria and A.~Montanari, Optimal coding for the binary deletion channel with small deletion probability, \emph{IEEE Trans.\ Inf.\ Theory} 59(10):6192--6219, 2013. \doi{10.1109/TIT.2013.2262020}.
+\bibitem{KirschDrinea10} A.~Kirsch and E.~Drinea, Directly lower bounding the information capacity for channels with i.i.d.\ deletions and duplications, \emph{IEEE Trans.\ Inf.\ Theory} 56(1):86--102, 2010. \doi{10.1109/TIT.2009.2034883}.
+\bibitem{Kovacevic26} M.~Kova\v{c}evi\'c, Exact capacity results for sticky channels, arXiv:2607.28281v2, 2026. \doi{10.48550/arXiv.2607.28281}.
+\bibitem{MM26} S.~Metya and S.~Mukherjee, Approximate uniformity in finite convolution models, arXiv:2609.38243, 2026. \doi{10.48550/arXiv.2609.38243}.
+\bibitem{Mit08} M.~Mitzenmacher, Capacity bounds for sticky channels, \emph{IEEE Trans.\ Inf.\ Theory} 54(1):72--77, 2008. \doi{10.1109/TIT.2007.911291}.
+\bibitem{MitzSurvey09} M.~Mitzenmacher, A survey of results for deletion channels and related synchronization channels, \emph{Probability Surveys} 6:1--33, 2009. \doi{10.1214/08-PS141}.
+\bibitem{Verdu90} S.~Verd\'u, On channel capacity per unit cost, \emph{IEEE Trans.\ Inf.\ Theory} 36(5):1019--1030, 1990. \doi{10.1109/18.57201}.
+\end{thebibliography}
+\end{document}

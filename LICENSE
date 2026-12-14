@@ -1,0 +1,5 @@
+CC0 1.0 Universal
+
+To the extent possible under law, the contributor waives copyright and related or neighboring rights in the original text, figures and data of this work under CC0 1.0 Universal. The applicable dedication and fallback licence are at https://creativecommons.org/publicdomain/zero/1.0/legalcode.en . The material is supplied without warranty.
+
+Scope: the manuscript (manuscript.tex, manuscript.pdf), the figure, the recorded outputs and the generated tables in data/. Original code in code/ is under the MIT licence in LICENSE-MIT. Cited works remain the property of their authors; no third-party text, data or figures are included.

@@ -1,0 +1,14 @@
+Environment
+Scripts (code/): CPython 3.12 with numpy 2.3.5, scipy 1.17.0, mpmath 1.3.0, python-flint 0.9.0 and matplotlib 3.10.8,
+resolved by uv as in README.md ("uv run --no-project --python 3.12 --with ..."); one thread (OMP, OpenBLAS, MKL,
+vecLib and FLINT thread variables set to 1). Every script refuses to run under python -O, because its assertions are
+the checks. Paper: pdfLaTeX (TeX Live), three passes of manuscript.tex from the top folder (it reads
+data/figure_capacity.pdf). Not formalised: there are no Lean or other proof-assistant files in this release.
+Release replay (14 December 2026, macOS on Apple silicon, one thread): CPython 3.12.11 (no -O), macOS 27.2.1 arm64, numpy 2.3.5 scipy 1.17.0 mpmath 1.3.0 python-flint 0.9.0 matplotlib 3.10.8 flint threads 1; uv 0.10.4.
+All seven scripts were run from data/ as in README.md and their outputs equalled the stored data/*.txt byte for byte
+(about 1041 s of script time in total; REPLAY_RECEIPT.md).
+CI: GitHub runner ubuntu-24.04 with uv 0.10.4 and the same CPython 3.12 package set. It checks SHA256SUMS; runs
+cert_counterexample.py, lf_certificate.py, nongeom_inequalities.py and general_check.py from data/ and compares each
+output with the stored .txt byte for byte; checks that the regenerated tables equal the stored ones (git diff); and
+checks that all seven scripts refuse python -O. qary_tables.py, figure.py and shape_checks.py (several minutes each)
+run only in the local release replay. No output compared anywhere contains a timing line. Not a locked container.

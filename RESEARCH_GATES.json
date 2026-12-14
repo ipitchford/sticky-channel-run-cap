@@ -1,0 +1,224 @@
+{
+ "schemaVersion": "1.0",
+ "provenance": "Compiled 14 December 2026 for 0.1.0-candidate from the internal domain review (14 December 2026), the rating-free REVIEW.md and Sections 1 and 9 of the paper. The Evidence Press catalogue (https://evidencepress.org/feed.json, checked 14 December 2026, 401 items) holds no release on this channel; one related release on the deletion channel is cited. It records scrutiny performed, not historical priority; a negative search is not proof of novelty.",
+ "contributionMap": [
+  {
+   "claim": "Theorem 4.1 and Corollary 4.2: for every cap N and every truncated geometric addition law, the capacity and the unique optimal run-length law with an explicit support rule; for Bernoulli extensions with p < 1/2 and even N, odd lengths followed by one terminal block of consecutive lengths",
+   "unit": "statement",
+   "paperLocation": "Section 4, Theorem 4.1, Corollary 4.2, Figure 1",
+   "searches": [
+    {
+     "date": "2026-12-14",
+     "corpus": "arXiv (primary texts of arXiv:2608.01433v1, arXiv:2609.38243v1 and arXiv:2607.28281v2 read), Crossref and Semantic Scholar (every cited DOI resolved), the Evidence Press catalogue (feed.json, 401 items); internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "capacity of additive-noise sticky channels with a run-length cap; optimal run-length input support under a cap; closed form of Bouette et al. Theorem 4.4 and Corollary 4.5; attainment of their Conjecture 3.6"
+    }
+   ],
+   "closestPriorWork": "Bouette, Pearson, Con and Ribeiro, arXiv:2608.01433 (Theorem 4.1 for odd caps near the plateau; Lemma 4.6 on loss of full support); Metya and Mukherjee, arXiv:2609.38243 (factor test, Theorem 2.4)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "odd caps near the plateau are due to Bouette et al. and the factor test to Metya and Mukherjee, both credited; the general support rule for every cap and the terminal-block structure are not in the cited literature as far as checked; no priority claim"
+  },
+  {
+   "claim": "Proposition 4.4 and Table 3: equation (26) of Bouette et al. (their Theorem 4.4) is a valid upper bound on the capped capacity, strictly larger than it except when N is odd at the junction with their Theorem 4.1; e.g. 0.4004242372 against 0.4711576451 bits at p = 1/4, N = 2",
+   "unit": "statement",
+   "paperLocation": "Proposition 4.4, Table 3, Remark after Table 3",
+   "searches": [
+    {
+     "date": "2026-12-14",
+     "corpus": "arXiv (primary texts of arXiv:2608.01433v1, arXiv:2609.38243v1 and arXiv:2607.28281v2 read), Crossref and Semantic Scholar (every cited DOI resolved), the Evidence Press catalogue (feed.json, 401 items); internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "capacity of additive-noise sticky channels with a run-length cap; optimal run-length input support under a cap; closed form of Bouette et al. Theorem 4.4 and Corollary 4.5; attainment of their Conjecture 3.6"
+    }
+   ],
+   "closestPriorWork": "Bouette et al. Theorem 4.4, Corollary 4.5 and equation (27); Metya and Mukherjee do not discuss Theorem 4.4",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "stated neutrally; the other cap results of Bouette et al. (Theorem 4.1, Lemma 4.6, their lower bound) are unaffected"
+  },
+  {
+   "claim": "Theorem 3.1: the unrestricted capacity for Bernoulli extensions (Conjecture 3.6 of Bouette et al.)",
+   "unit": "statement",
+   "paperLocation": "Section 3, Theorem 3.1",
+   "searches": [
+    {
+     "date": "2026-12-14",
+     "corpus": "arXiv (primary texts of arXiv:2608.01433v1, arXiv:2609.38243v1 and arXiv:2607.28281v2 read), Crossref and Semantic Scholar (every cited DOI resolved), the Evidence Press catalogue (feed.json, 401 items); internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "capacity of additive-noise sticky channels with a run-length cap; optimal run-length input support under a cap; closed form of Bouette et al. Theorem 4.4 and Corollary 4.5; attainment of their Conjecture 3.6"
+    }
+   ],
+   "closestPriorWork": "Metya and Mukherjee, arXiv:2609.38243, Theorem 5.1 and Remark 5.2; Bouette et al. Theorems 1.3 and 1.4 for p <= 1/2",
+   "verdict": "known-cited",
+   "verdictNote": "credited to Metya and Mukherjee; a short proof is kept only because the same pairing argument drives the capped results; no priority claim"
+  },
+  {
+   "claim": "Propositions 5.1-5.3: cost of a cap, 0 <= C - C_N <= -log(1 - e^(-CN)) nats for bounded noise, of exact order e^(-CN) for Bernoulli extensions, with a leading term for p > 1/2",
+   "unit": "statement",
+   "paperLocation": "Section 5",
+   "searches": [
+    {
+     "date": "2026-12-14",
+     "corpus": "arXiv (primary texts of arXiv:2608.01433v1, arXiv:2609.38243v1 and arXiv:2607.28281v2 read), Crossref and Semantic Scholar (every cited DOI resolved), the Evidence Press catalogue (feed.json, 401 items); internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "capacity of additive-noise sticky channels with a run-length cap; optimal run-length input support under a cap; closed form of Bouette et al. Theorem 4.4 and Corollary 4.5; attainment of their Conjecture 3.6"
+    },
+    {
+     "date": "2026-12-14",
+     "corpus": "arXiv, Crossref and Semantic Scholar; internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "sticky and duplication channel capacity; capacity per unit cost of run-length channels; least favourable noise of a given mean for timing and sticky channels; monotonicity and curvature of sticky-channel capacity in the extension probability"
+    }
+   ],
+   "closestPriorWork": "Bouette et al. (convergence of the capped capacity as N grows, and their lower bound C(p,N) > lambda*_p - 1.8 * 1.3^(-N) bits, which Section 4 rederives from Proposition 5.1)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "sharpens the credited earlier bound; constants in Proposition 5.2 are loose"
+  },
+  {
+   "claim": "Theorems 6.1-6.3: strict monotonicity of the unrestricted binary capacity on either side of its plateau, curvature 8(log phi)^2/sqrt 5 nats at p = 1/2, expansion near p = 1",
+   "unit": "statement",
+   "paperLocation": "Section 6, Appendix A",
+   "searches": [
+    {
+     "date": "2026-12-14",
+     "corpus": "arXiv, Crossref and Semantic Scholar; internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "sticky and duplication channel capacity; capacity per unit cost of run-length channels; least favourable noise of a given mean for timing and sticky channels; monotonicity and curvature of sticky-channel capacity in the extension probability"
+    }
+   ],
+   "closestPriorWork": "Bouette et al. (the plateau at log2 phi on [phi^-2, 1/2]); Metya and Mukherjee (formula for p > 1/2)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the plateau is due to Bouette et al.; monotonicity, curvature and the expansion are the contribution"
+  },
+  {
+   "claim": "Theorems 7.1-7.5 and Corollary 7.2: the worst addition law of a given mean near uniform noise and near the largest mean; the truncated geometric law is never worst for three or more possible additions; certified bounds otherwise (Table 4)",
+   "unit": "statement",
+   "paperLocation": "Section 7, Appendix B, Table 4",
+   "searches": [
+    {
+     "date": "2026-12-14",
+     "corpus": "arXiv, Crossref and Semantic Scholar; internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "sticky and duplication channel capacity; capacity per unit cost of run-length channels; least favourable noise of a given mean for timing and sticky channels; monotonicity and curvature of sticky-channel capacity in the extension probability"
+    }
+   ],
+   "closestPriorWork": "Bouette et al. Theorem 1.7 and Section 1.3.2 (question on the smallest capacity for a given mean and maximum)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "answers part of a question posed by Bouette et al.; no closed form for every mean is claimed"
+  },
+  {
+   "claim": "Method: a capacity-per-unit-cost certificate (Lemma 2.1) combined with an exact inverse-convolution test, giving uniqueness via an injective recursion; ball-arithmetic enclosures (python-flint) and an independent Blahut-Arimoto solver with two-sided bounds",
+   "unit": "method",
+   "paperLocation": "Section 2, Lemma 2.1, equations (2) and (4); Appendix C",
+   "searches": [
+    {
+     "date": "2026-12-14",
+     "corpus": "arXiv and Crossref; internal domain review, 14 December 2026 (private input, not shipped)",
+     "query": "KL-duality certificates for capacity per unit cost; inverse convolution and positivity (factor) tests for finite convolution models; ball-arithmetic certification of channel capacity"
+    }
+   ],
+   "closestPriorWork": "Verdu 1990 and Abdel-Ghaffar 1993 (capacity per unit cost and its duality); Mitzenmacher 2008 (run-length reduction); Metya and Mukherjee Theorem 2.4 (factor test); Blahut 1972 and Arimoto 1972",
+   "verdict": "partially-known-cited",
+   "verdictNote": "standard tools, cited; their combination for the capped problem is the contribution"
+  }
+ ],
+ "sourcesReadInFull": [
+  {
+   "citation": "A. Bouette, L. Pearson, R. Con and J. Ribeiro, Capacity of additive-noise sticky channels, arXiv:2608.01433v1, 2026",
+   "usedFor": "the model, Lemma 1.2, Theorems 1.3, 1.4, 1.7, 4.1, 4.4, Corollary 4.5, Lemma 4.6, Conjecture 3.6, Table 1, Section 1.3.2",
+   "readWhat": "full text v1",
+   "evidenceLocator": "https://doi.org/10.48550/arXiv.2608.01433",
+   "date": "2026-12-14"
+  },
+  {
+   "citation": "S. Metya and S. Mukherjee, Approximate uniformity in finite convolution models, arXiv:2609.38243v1, 2026",
+   "usedFor": "Theorem 5.1 and Remark 5.2 (attainment of Conjecture 3.6), Theorem 2.4 (factor test)",
+   "readWhat": "full text v1",
+   "evidenceLocator": "https://doi.org/10.48550/arXiv.2609.38243",
+   "date": "2026-12-14"
+  },
+  {
+   "citation": "M. Kovacevic, Exact capacity results for sticky channels, arXiv:2607.28281v2, 2026",
+   "usedFor": "run-length reduction for larger alphabets (Theorem 1) and related exact results",
+   "readWhat": "full text v2",
+   "evidenceLocator": "https://doi.org/10.48550/arXiv.2607.28281",
+   "date": "2026-12-14"
+  },
+  {
+   "citation": "Anonymous, The fourth-order loss of independent-run inputs on the binary deletion channel, Evidence Press 0.1.0-candidate, 2026",
+   "usedFor": "related synchronization channel (different model); cited as related work",
+   "readWhat": "release page and paper",
+   "evidenceLocator": "https://doi.org/10.5281/zenodo.25110392",
+   "date": "2026-12-14"
+  }
+ ],
+ "limitationTriage": [
+  {
+   "limitation": "The model has one independent addition per run with a length-independent law, no deletions, no merging of runs and no substitutions; no claim is made that any storage or sequencing system follows it",
+   "closingQuestion": "Do the results extend to length-dependent errors, deletions or merged runs?",
+   "triedOrSearched": "scope stated in Sections 1 and 9; Heckel et al. 2019 cited for real homopolymer errors",
+   "estimatedCost": "research problems",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "different channels need separate analyses",
+   "whyNotClosedNow": "outside the posed question"
+  },
+  {
+   "limitation": "Exact capped capacity is proved for truncated geometric addition laws only; for general laws only local and certified statements (Section 7)",
+   "closingQuestion": "Is there a support rule for every addition law?",
+   "triedOrSearched": "Theorems 7.1-7.5 treat the worst law locally and by certified intervals",
+   "estimatedCost": "research problem",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "stated under What is not claimed",
+   "whyNotClosedNow": "no general rule is expected from the present method"
+  },
+  {
+   "limitation": "The constants 1/160 and 2.62 in Proposition 5.2 are loose (observed normalised loss in [0.2768, 1.3863])",
+   "closingQuestion": "Can the constants be sharpened cheaply?",
+   "triedOrSearched": "leading term proved for p > 1/2 (Proposition 5.3); observed range reported (shape_checks.py)",
+   "estimatedCost": "days",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "stated in the text",
+   "whyNotClosedNow": "not load-bearing for any other result"
+  },
+  {
+   "limitation": "Table 5 (four-letter capacities) and the rule checks are numerical (solver brackets), not interval-certified",
+   "closingQuestion": "Would certification change any stated digit?",
+   "triedOrSearched": "every rule value lies inside a two-sided solver bracket narrower than 1e-11 nats in 627 cases",
+   "estimatedCost": "hours",
+   "cheap": true,
+   "decision": "OPEN",
+   "reasonOpen": "the brackets are valid bounds whether or not the solver converged; the printed four-decimal values cannot change",
+   "whyNotClosedNow": "not load-bearing: the theorems are proved, and the table is labelled numerical"
+  },
+  {
+   "limitation": "Capacity is asymptotic; finite-blocklength behaviour (error exponents, dispersion) is not treated",
+   "closingQuestion": "What are the finite-length limits?",
+   "triedOrSearched": "excluded from this paper by design",
+   "estimatedCost": "separate research project",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "outside this paper",
+   "whyNotClosedNow": "needs its own review"
+  },
+  {
+   "limitation": "Not peer reviewed; internal checks were AI-assisted; nothing is formalised in a proof assistant",
+   "closingQuestion": "Can a specialist referee confirm the proofs?",
+   "triedOrSearched": "line-by-line internal readings, an independent audit of the finite-cap, worst-noise and shape arguments, independent solvers and ball-arithmetic certificates",
+   "estimatedCost": "weeks of specialist reading",
+   "cheap": false,
+   "decision": "OPEN",
+   "reasonOpen": "needs external refereeing",
+   "whyNotClosedNow": "external review is outside this release"
+  }
+ ],
+ "extensionScout": {
+  "by": "review lead, with the internal AI-assisted review",
+  "date": "2026-12-14",
+  "proposals": [
+   "units and a worked example for storage engineers",
+   "a four-letter (DNA-like) table under run caps",
+   "a plain statement of what the model leaves out",
+   "credit and restatement of the Metya-Mukherjee result"
+  ],
+  "actions": [
+   "Section 8 and Table 5 added (qary_tables.py)",
+   "Section 9 states practical guidance and limitations",
+   "Theorem 3.1(b),(c) credited to Metya and Mukherjee; no priority claim",
+   "units fixed: nats in statements, bits in tables and figures"
+  ]
+ }
+}

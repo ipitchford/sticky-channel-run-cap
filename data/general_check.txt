@@ -1,0 +1,1 @@
+cases 288 (L = 2,3,4; 8 values of delta; N = 2..13): the predicted support is optimal in every case; certificate gap below 1e-12 nats; every input on the predicted support has mass above 1e-4
