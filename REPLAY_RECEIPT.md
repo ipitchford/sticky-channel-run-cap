@@ -48,3 +48,5 @@ differs from the approved PDF only by the version and DOI line.
 GitHub CI (ubuntu-24.04) reruns `cert_counterexample.py`, `nongeom_inequalities.py` and `general_check.py` with exact
 output comparison, and `lf_certificate.py` with its certificate assertions and a declared tolerance on the printed
 bounds (1e-9 bits; see `ENVIRONMENT.txt`), because that certificate's dual vector comes from a floating-point solver.
+On Linux its certified lower bound for the minimum was 0.6129471953 bits against 0.6129471956 here; both are valid
+certificates, and the paper reports the macOS values.

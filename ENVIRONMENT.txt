@@ -10,9 +10,10 @@ All seven scripts were run from data/ as in README.md and their outputs equalled
 CI: GitHub runner ubuntu-24.04 with uv 0.10.4 and the same CPython 3.12 package set. It checks SHA256SUMS; runs
 cert_counterexample.py, nongeom_inequalities.py and general_check.py from data/ and compares each output with the stored
 .txt byte for byte; runs lf_certificate.py in a scratch folder (its certificate assertions must pass) and compares its
-output and regenerated tab_lf.tex with the stored files within a declared tolerance (1e-9 bits on fixed-decimal
-numbers, 5 per cent on the two numbers printed as d.dde-NN, all other text exact), because its dual vector comes from a
-floating-point solver and the last printed digits of the bounds can differ between platforms; the stored Table 4 values
-are those of the macOS release replay; checks that the regenerated tables equal the stored ones (git diff); and
+output and regenerated tab_lf.tex with the stored files within a declared tolerance (1e-9 bits on every printed
+number, plus one unit in the last printed digit for the two numbers printed as d.dde-NN; all other text exact), because
+its dual vector comes from a floating-point solver and the last printed digits of the bounds can differ between
+platforms. On the Linux runner the certified lower bound for the minimum was 0.6129471953 bits, a valid certificate
+3e-10 bits weaker than the stored 0.6129471956; the stored Table 4 values are those of the macOS release replay; checks that the regenerated tables equal the stored ones (git diff); and
 checks that all seven scripts refuse python -O. qary_tables.py, figure.py and shape_checks.py (several minutes each)
 run only in the local release replay. No output compared anywhere contains a timing line. Not a locked container.

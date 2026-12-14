@@ -32,8 +32,8 @@ jobs:
       - name: Table 4 certificate (lf_certificate.py), printed bounds compared with a declared tolerance
         # The dual vector of this certificate comes from a floating-point Blahut-Arimoto run, so on another platform the
         # interval-arithmetic bounds can differ in their last printed digits. The script itself re-checks the certificate
-        # (its assertions must pass here); the comparison allows 1e-9 bits on fixed-decimal numbers, 5 per cent on the two
-        # numbers printed as d.dde-NN, and requires all other text to match exactly. It runs in a scratch folder so that the
+        # (its assertions must pass here); the comparison allows 1e-9 bits on every printed number (plus one unit in the
+        # last printed digit for the two numbers printed as d.dde-NN) and requires all other text to match exactly. It runs in a scratch folder so that the
         # stored tab_lf.tex is not rewritten; the regenerated table is compared with the same rule.
         run: |
           set -euo pipefail
@@ -50,7 +50,7 @@ jobs:
               for x, y in zip(a, b):
                   assert NUM.sub("#", x) == NUM.sub("#", y), f"text differs: {x!r} / {y!r}"
                   for u, v in zip(NUM.findall(x), NUM.findall(y)):
-                      tol = 0.05 * abs(float(u)) if "e" in u else 1e-9
+                      tol = 1e-9 + (10.0 ** (int(u.split("e")[1]) - 2) if "e" in u else 0.0)
                       assert abs(float(u) - float(v)) <= tol, f"{u} vs {v} beyond tolerance"
           check(sys.argv[1], "lf_certificate.txt"); check(sys.argv[2], "tab_lf.tex")
           print("lf_certificate.py: certificate OK; output and Table 4 within the declared tolerance of the stored files")
