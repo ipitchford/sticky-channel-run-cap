@@ -42,3 +42,9 @@ All seven scripts exit with "refusing to run with python -O" when assertions are
 `manuscript.tex` was compiled with pdfLaTeX (three passes, `-halt-on-error`) on a separate copy; the text of the rebuilt
 PDF equals the text of the shipped PDF (31 pages). After the DOI was added the PDF was rebuilt the same way; its text
 differs from the approved PDF only by the version and DOI line.
+
+## Linux CI
+
+GitHub CI (ubuntu-24.04) reruns `cert_counterexample.py`, `nongeom_inequalities.py` and `general_check.py` with exact
+output comparison, and `lf_certificate.py` with its certificate assertions and a declared tolerance on the printed
+bounds (1e-9 bits; see `ENVIRONMENT.txt`), because that certificate's dual vector comes from a floating-point solver.

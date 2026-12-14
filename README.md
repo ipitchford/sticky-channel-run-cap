@@ -3,7 +3,7 @@
 Anonymous, 14 December 2026. AI-assisted, internally checked, not peer reviewed. No result
 is formalised in a proof assistant.
 
-Version 0.1.0-candidate. DOI [10.5281/zenodo.25213196](https://doi.org/10.5281/zenodo.25213196) (all versions: [10.5281/zenodo.25213195](https://doi.org/10.5281/zenodo.25213195)). Repository https://github.com/ipitchford/sticky-channel-run-cap. Page https://evidencepress.org/releases/sticky-channel-run-cap/
+Version 0.1.0-candidate. DOI [10.5281/zenodo.25213196](https://doi.org/10.5281/zenodo.25213196) (all versions: [10.5281/zenodo.25213195](https://doi.org/10.5281/zenodo.25213195)). GitHub CI on Linux compares the output of `code/lf_certificate.py` with a declared tolerance (see `ENVIRONMENT.txt`); all other compared outputs must match exactly. Repository https://github.com/ipitchford/sticky-channel-run-cap. Page https://evidencepress.org/releases/sticky-channel-run-cap/
 
 ## What this is about
 

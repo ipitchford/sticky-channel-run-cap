@@ -28,7 +28,34 @@ jobs:
         run: |
           set -euo pipefail
           cd data
-          for f in cert_counterexample lf_certificate nongeom_inequalities general_check; do $RUN -I -B "../code/$f.py" | cmp - "$f.txt"; echo "code/$f.py matches data/$f.txt"; done
+          for f in cert_counterexample nongeom_inequalities general_check; do $RUN -I -B "../code/$f.py" | cmp - "$f.txt"; echo "code/$f.py matches data/$f.txt"; done
+      - name: Table 4 certificate (lf_certificate.py), printed bounds compared with a declared tolerance
+        # The dual vector of this certificate comes from a floating-point Blahut-Arimoto run, so on another platform the
+        # interval-arithmetic bounds can differ in their last printed digits. The script itself re-checks the certificate
+        # (its assertions must pass here); the comparison allows 1e-9 bits on fixed-decimal numbers, 5 per cent on the two
+        # numbers printed as d.dde-NN, and requires all other text to match exactly. It runs in a scratch folder so that the
+        # stored tab_lf.tex is not rewritten; the regenerated table is compared with the same rule.
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/lf" && cd "$RUNNER_TEMP/lf"
+          $RUN -I -B "$GITHUB_WORKSPACE/code/lf_certificate.py" > lf_certificate.txt
+          diff "$GITHUB_WORKSPACE/data/lf_certificate.txt" lf_certificate.txt || true
+          diff "$GITHUB_WORKSPACE/data/tab_lf.tex" tab_lf.tex || true
+          cat > "$RUNNER_TEMP/tolerant_compare.py" <<'EOF'
+          import re, sys
+          NUM = re.compile(r"\d+\.\d+(?:e[-+]\d+)?")
+          def check(stored, new):
+              a, b = open(stored).read().splitlines(), open(new).read().splitlines()
+              assert len(a) == len(b), f"{new}: line count differs"
+              for x, y in zip(a, b):
+                  assert NUM.sub("#", x) == NUM.sub("#", y), f"text differs: {x!r} / {y!r}"
+                  for u, v in zip(NUM.findall(x), NUM.findall(y)):
+                      tol = 0.05 * abs(float(u)) if "e" in u else 1e-9
+                      assert abs(float(u) - float(v)) <= tol, f"{u} vs {v} beyond tolerance"
+          check(sys.argv[1], "lf_certificate.txt"); check(sys.argv[2], "tab_lf.tex")
+          print("lf_certificate.py: certificate OK; output and Table 4 within the declared tolerance of the stored files")
+          EOF
+          $RUN -I "$RUNNER_TEMP/tolerant_compare.py" "$GITHUB_WORKSPACE/data/lf_certificate.txt" "$GITHUB_WORKSPACE/data/tab_lf.tex"
       - name: The checks rewrote nothing (regenerated tables equal the stored ones)
         run: git diff --exit-code && test -z "$(git status --porcelain)"
       - name: Scripts refuse python -O
